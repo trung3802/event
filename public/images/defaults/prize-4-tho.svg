@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 210">
+  <ellipse cx="140" cy="192" rx="115" ry="13" fill="rgba(0,0,0,0.28)"/>
+  <g transform="translate(8, 36) scale(0.76)">
+    <polygon points="24,52 104,24 184,52 104,80" fill="#fde047" stroke="#b45309" stroke-width="3"/>
+    <polygon points="24,52 104,80 104,166 24,138" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+    <polygon points="184,52 104,80 104,166 184,138" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
+    <text x="144" y="114" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="14" fill="#fef08a">HẢO HẢO</text>
+  </g>
+  <g transform="translate(150, 14) scale(0.78)">
+    <path d="M40 40 L132 40 L144 196 C144 206, 28 206, 28 196 Z" fill="#10b981" stroke="#065f46" stroke-width="4"/>
+    <circle cx="86" cy="116" r="38" fill="#fefce8" stroke="#f59e0b" stroke-width="3"/>
+    <text x="86" y="112" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="16" fill="#065f46">GẠO</text>
+    <text x="86" y="134" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="20" fill="#dc2626">5KG</text>
+  </g>
+</svg>

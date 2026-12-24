@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 72">
+  <rect x="2" y="2" width="256" height="68" rx="34" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+  <g transform="translate(26, 16)">
+    <polygon points="18,2 34,11 34,29 18,38 2,29 2,11" fill="#1d4ed8"/>
+    <polygon points="18,2 34,11 18,20 2,11" fill="#38bdf8"/>
+    <polygon points="18,20 34,11 34,29 18,38" fill="#1e3a8a"/>
+  </g>
+  <text x="72" y="47" font-family="Arial Black, Segoe UI, sans-serif" font-size="31" font-weight="900" fill="#1e3a8a" letter-spacing="1.5">GILDAN</text>
+</svg>

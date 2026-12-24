@@ -1,0 +1,696 @@
+<%- include('../partials/admin-header', { title: 'Bàn Đạo Diễn & Điều Khiển Từ Xa Đa Màn Hình — Lucky Draw Tết', activePage: 'remote' }) %>
+
+<main class="max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- ==================== HERO HEADER ==================== -->
+  <section class="page-hero flex flex-wrap items-center justify-between gap-4">
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/35 text-rose-300 text-[11px] font-extrabold uppercase tracking-wider">
+        <span>📡 BÀN ĐẠO DIỄN SÂN KHẤU TỪ XA</span>
+        <span>•</span>
+        <span>3 KÊNH LED ĐỘC LẬP</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Điều Khiển Trực Tiếp Sân Khấu LED (LED_1 • LED_2 • LED_3)</h1>
+      <p class="text-xs sm:text-sm text-slate-400">
+        Lọc nhanh theo <b>Quản đốc • Ca (C1/C2) • Nhóm • Hạng giải</b> • Đẩy phiên chỉ với 1 chạm • Tự động khóa chống trùng phiên giữa 3 trạm.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
+      <button type="button" onclick="copyLedUrl()" class="royal-outline-btn px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+        <span>📋</span>
+        <span>Copy Link <span class="lblSelScreen">LED_1</span></span>
+      </button>
+      <button type="button" onclick="openSelectedLed()" class="px-5 py-2.5 rounded-xl tri-btn shadow-lg flex items-center gap-1.5">
+        <span>🎡</span>
+        <span>Mở Màn Hình <span id="btnOpenLedName">LED_1</span> ↗</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== THANH CHỌN KÊNH ĐA MÀN HÌNH ==================== -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-4" id="screenSwitcherGrid"></section>
+
+  <!-- ==================== BÀN ĐẠO DIỄN 2 CỘT ==================== -->
+  <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+    <!-- CỘT TRÁI (8/12): BÀN BẤM ĐẠO DIỄN & BỘ LỌC PHIÊN THÔNG MINH -->
+    <div class="xl:col-span-8 space-y-5">
+      <!-- Bảng Điều Khiển Trực Tiếp -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 border-2 border-amber-500/35 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-500/20">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="px-3.5 py-1.5 rounded-xl tri-btn text-xs font-black tracking-wider shadow" id="activeChannelBadge">ĐANG ĐIỀU KHIỂN: LED_1</span>
+            <span id="ledStatusPill" class="px-3 py-1 rounded-xl bg-slate-500/15 border border-slate-500/30 text-xs font-bold text-slate-300">—</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+            <span>URL:</span>
+            <code id="ledUrlPreview" class="px-2.5 py-1 rounded-lg bg-slate-900/70 border border-slate-500/25 text-amber-300">/draw?screen=LED_1</code>
+          </div>
+        </div>
+
+        <!-- 2 Màn hình Monitor: Đang chiếu & Phiên hẹn kế tiếp -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="text-[11px] uppercase font-black tracking-wider text-emerald-400">📺 ĐANG TRÊN SÓNG <span class="lblSelScreen">LED_1</span></div>
+              <button type="button" onclick="sendCmd('CLEAR_SESSION')" class="text-[11px] text-slate-400 hover:text-rose-400 font-bold underline">Nhả phiên</button>
+            </div>
+            <div id="curSessionTitle" class="text-lg font-black leading-snug">Chưa chọn phiên</div>
+            <div id="curSessionMeta" class="text-xs text-slate-400">—</div>
+            <div class="w-full h-2 rounded-full bg-slate-900/50 overflow-hidden">
+              <div id="curProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/35 text-amber-300">Tiến độ: <b id="curProgress">0/0</b></span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/35 text-sky-300">Pool đủ ĐK: <b id="curPool">0</b> NV</span>
+            </div>
+            <div id="curDoneSuggest" class="hidden pt-1">
+              <button type="button" onclick="autoPickNextSession()" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow transition">
+                🎉 Phiên đã xong! Bấm chuyển nhanh sang phiên chưa xong kế tiếp →
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/35 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-[11px] uppercase font-black tracking-wider text-amber-400">📌 PHIÊN CHỜ KẾ TIẾP (<span class="lblSelScreen">LED_1</span>)</div>
+              <div id="queuedSessionTitle" class="text-base font-extrabold mt-1">Chưa hẹn phiên kế tiếp</div>
+              <div id="queuedSessionMeta" class="text-xs text-slate-400 mt-0.5">—</div>
+            </div>
+            <div class="flex gap-2">
+              <button id="btnPromoteQueue" type="button" disabled class="flex-1 px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-black text-xs transition shadow">
+                ⏩ Đẩy Phiên Chờ Lên <span class="lblSelScreen">LED_1</span>
+              </button>
+              <button id="btnClearQueue" type="button" class="royal-outline-btn px-3 py-2.5 rounded-xl text-xs font-bold">Xóa</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bàn Phím Đạo Diễn Tức Thì -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          <button type="button" onclick="sendCmd('TRIGGER_SPIN')" id="btnRemoteSpin"
+                  class="col-span-2 py-4 rounded-2xl tri-btn font-black text-base sm:text-lg shadow-xl tracking-wide flex items-center justify-center gap-2">
+            <span>🎰</span>
+            <span>QUAY NGAY TRÊN <span class="lblSelScreen">LED_1</span></span>
+          </button>
+          <button type="button" onclick="sendCmd('FAST_OPEN_CHESTS')"
+                  class="py-3.5 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-amber-300 font-extrabold text-xs hover:bg-amber-500/30 transition">
+            💥 Mở nhanh 10 hòm
+          </button>
+          <button type="button" onclick="sendCmd('CLOSE_OVERLAY')"
+                  class="py-3.5 rounded-2xl royal-outline-btn font-extrabold text-xs">
+            ✖ Đóng bảng trúng
+          </button>
+
+          <button id="btnViewOverview" type="button" onclick="sendCmd('SET_VIEW', { viewMode: 'overview' })"
+                  class="py-2.5 rounded-xl bg-purple-500/15 border border-purple-500/35 text-purple-300 font-bold text-xs hover:bg-purple-500/25 transition">
+            🏆 Bục Cơ Cấu Giải
+          </button>
+          <button id="btnViewWheel" type="button" onclick="sendCmd('SET_VIEW', { viewMode: 'wheel' })"
+                  class="py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 font-bold text-xs hover:bg-sky-500/25 transition">
+            🎡 Màn Vòng Quay
+          </button>
+          <button type="button" onclick="sendCmd('BURST_FIREWORKS')"
+                  class="py-2.5 rounded-xl bg-pink-500/15 border border-pink-500/35 text-pink-300 font-bold text-xs hover:bg-pink-500/25 transition">
+            🎆 Bắn Pháo Hoa
+          </button>
+          <div class="py-2.5 px-3 rounded-xl bg-slate-500/10 border border-slate-500/25 text-xs font-extrabold flex items-center justify-around" title="Tồn kho quà Khuyến khích toàn hệ thống">
+            <span class="text-amber-300">🍜 <b id="rmNoodle">0</b></span>
+            <span class="text-emerald-300">🌾 <b id="rmRice">0</b></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng Chọn Phiên Quay Với Bộ Lọc Nâng Cao (Ngày • Nhóm • Quản Đốc • Ca • Hạng Giải) -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-black text-base text-sky-300 flex items-center gap-2">
+              <span>🎯</span>
+              <span>Chọn & Đẩy Phiên Quay Lên <span class="lblSelScreen">LED_1</span></span>
+              <span id="rmFilteredBadge" class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-mono text-sky-300">0 phiên</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Phiên đang chạy ở trạm LED khác được khóa tự động để chống quay trùng</p>
+          </div>
+          <button type="button" onclick="resetRemoteFilters()" class="royal-outline-btn px-3 py-1.5 rounded-xl text-xs font-bold hover:text-amber-300">
+            ↺ Xóa bộ lọc
+          </button>
+        </div>
+
+        <!-- Phím tắt lọc nhanh 1 chạm (Quick Chips) -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold">
+          <span class="text-slate-400 mr-1">Lọc nhanh:</span>
+          <button type="button" onclick="quickFilter('unfinished')" id="qf-unfinished" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-300 transition">🔥 Chỉ phiên chưa xong</button>
+          <button type="button" onclick="quickFilter('date_19')" class="px-2.5 py-1 rounded-lg royal-outline-btn hover:border-amber-400/45">🏭 19/01 (Xưởng KK)</button>
+          <button type="button" onclick="quickFilter('date_20')" class="px-2.5 py-1 rounded-lg royal-outline-btn hover:border-amber-400/45">🍽️ 20/01 (NE)</button>
+          <button type="button" onclick="quickFilter('date_21')" class="px-2.5 py-1 rounded-lg royal-outline-btn hover:border-amber-400/45">🏆 21/01 (Giải 1-2-3)</button>
+          <button type="button" onclick="quickFilter('shift_C1')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300 hover:bg-sky-500/25">⚡ Ca C1</button>
+          <button type="button" onclick="quickFilter('shift_C2')" class="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/35 text-pink-300 hover:bg-pink-500/25">⚡ Ca C2</button>
+        </div>
+
+        <!-- Lưới Bộ Lọc 6 Chiều: Tìm kiếm, Ngày, Nhóm, Quản Đốc, Ca, Hạng Giải -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs font-bold">
+          <input id="rmSearch" type="text" placeholder="🔍 Tìm mã phiên, QĐ..." class="col-span-2 sm:col-span-1 lg:col-span-2 ui-input py-2 text-xs" />
+
+          <select id="rmDate" class="ui-input py-2 text-xs">
+            <option value="">📅 Tất cả ngày</option>
+            <option value="2027-01-19">19/01 — Xưởng (KK)</option>
+            <option value="2027-01-20">20/01 — Nhà hàng (NE)</option>
+            <option value="2027-01-21">21/01 — Canteen (1-2-3)</option>
+          </select>
+
+          <select id="rmGroup" class="ui-input py-2 text-xs">
+            <option value="">🏢 Tất cả nhóm</option>
+            <option value="PRO_A">PRO_A</option>
+            <option value="PRO_B">PRO_B</option>
+            <option value="CCD_IDL">CCD_IDL</option>
+            <option value="NE">NE</option>
+          </select>
+
+          <select id="rmManager" class="ui-input py-2 text-xs">
+            <option value="">👤 Tất cả Quản đốc</option>
+          </select>
+
+          <select id="rmShift" class="ui-input py-2 text-xs">
+            <option value="">⏱️ Tất cả Ca</option>
+            <option value="C1">Ca C1</option>
+            <option value="C2">Ca C2</option>
+            <option value="ALL">Ca ALL (Chung)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="rmPrize" class="ui-input py-1.5 text-xs">
+              <option value="">🏆 Tất cả hạng giải</option>
+              <option value="1">Giải ĐẠI CÁT</option>
+              <option value="2">Giải PHÚC</option>
+              <option value="3">Giải LỘC</option>
+              <option value="4">Giải THỌ</option>
+            </select>
+            <select id="rmHideDone" class="ui-input py-1.5 text-xs">
+              <option value="1" selected>Chỉ hiện phiên chưa xong</option>
+              <option value="0">Hiện cả phiên đã hoàn thành</option>
+            </select>
+          </div>
+          <span class="text-[11px] text-slate-400" id="rmSummaryTotals"></span>
+        </div>
+
+        <div class="overflow-x-auto max-h-[470px] rounded-xl border border-slate-500/15">
+          <table class="modern-table text-xs">
+            <thead class="sticky top-0 z-10">
+              <tr>
+                <th class="text-left">Phiên / Ngày</th>
+                <th class="text-left">Nhóm • Quản đốc • Ca</th>
+                <th class="text-left">Hạng giải</th>
+                <th class="text-center w-28">Tiến độ</th>
+                <th class="text-right">Điều phối lên <span class="lblSelScreen">LED_1</span></th>
+              </tr>
+            </thead>
+            <tbody id="rmSessionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CỘT PHẢI (4/12): NHỊP ĐỘ VÒNG QUAY & KỊCH BẢN MC -->
+    <div class="xl:col-span-4 space-y-5">
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-500/20 pb-3">
+          <h2 class="font-black text-sm uppercase tracking-wider text-amber-400">⚙️ Nhịp Độ Xoay & Hiệu Ứng</h2>
+          <button id="btnSaveTiming" type="button" class="px-4 py-1.5 rounded-xl tri-btn text-xs font-extrabold shadow">Áp dụng chung</button>
+        </div>
+
+        <div class="space-y-3.5 text-xs">
+          <div>
+            <div class="flex justify-between mb-1 font-bold">
+              <span>Thời gian xoay Giải Lớn (1, 2, 3)</span>
+              <span class="font-mono text-amber-400"><span id="lblMajorSec"><%= (settings.stageUi.majorSpinMs / 1000).toFixed(1) %></span>s</span>
+            </div>
+            <input id="rngMajorMs" type="range" min="3000" max="12000" step="500" value="<%= settings.stageUi.majorSpinMs %>" class="w-full accent-amber-400" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1 font-bold">
+              <span>Thời gian xoay Vòng KK (THỌ)</span>
+              <span class="font-mono text-sky-400"><span id="lblKkSec"><%= (settings.stageUi.kkSpinMs / 1000).toFixed(1) %></span>s</span>
+            </div>
+            <input id="rngKkMs" type="range" min="2000" max="9000" step="200" value="<%= settings.stageUi.kkSpinMs %>" class="w-full accent-sky-400" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1 font-bold">
+              <span>Nhịp rung & nổ từng hòm lộc KK</span>
+              <span class="font-mono text-pink-400"><span id="lblChestMs"><%= settings.stageUi.kkChestRevealDelayMs %></span> ms/hộp</span>
+            </div>
+            <input id="rngChestMs" type="range" min="300" max="1500" step="50" value="<%= settings.stageUi.kkChestRevealDelayMs %>" class="w-full accent-pink-400" />
+          </div>
+
+          <div class="pt-3 border-t border-slate-500/20 space-y-2.5">
+            <div>
+              <label class="block font-bold mb-1">Kiểu bố cục 10 hòm lộc KK</label>
+              <select id="selKkLayout" class="ui-input w-full py-1.5 text-xs font-bold">
+                <option value="cards_2x5" <%= settings.stageUi.kkLayout === 'cards_2x5' ? 'selected' : '' %>>Lưới 10 Hòm Lộc (2 × 5)</option>
+                <option value="scroll_2col" <%= settings.stageUi.kkLayout === 'scroll_2col' ? 'selected' : '' %>>2 Cột Tết (1–5 / 6–10)</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkRmAuto" type="checkbox" class="accent-amber-400 w-4 h-4" <%= settings.stageUi.autoAdvanceMajor ? 'checked' : '' %> />
+              <span>Tự động lên giải: Giải LỘC → Giải PHÚC → Giải ĐẠI CÁT</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkRmSound" type="checkbox" class="accent-amber-400 w-4 h-4" <%= settings.stageUi.enableSound ? 'checked' : '' %> />
+              <span>🔊 Bật âm thanh sân khấu & nổ hòm lộc</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkRmFw" type="checkbox" class="accent-amber-400 w-4 h-4" <%= settings.stageUi.enableFireworks ? 'checked' : '' %> />
+              <span>🎆 Bật pháo hoa & mưa kim tuyến</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkRmBadge" type="checkbox" class="accent-amber-400 w-4 h-4" <%= settings.stageUi.showStageSessionBadge === true ? 'checked' : '' %> />
+              <span>Hiện nhãn tên phiên quay trên màn LED</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kịch bản & Ghi chú MC -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-black text-sm uppercase tracking-wider text-purple-300">📝 Kịch Bản & Ghi Chú MC</h2>
+          <button id="btnSaveNotes" type="button" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold transition">Lưu Note</button>
+        </div>
+
+        <textarea id="txtMcNotes" rows="5" class="ui-input w-full text-xs leading-relaxed"><%= settings.stageUi.mcNotes || '' %></textarea>
+
+        <div class="p-3.5 rounded-xl bg-slate-500/10 border border-slate-500/20 text-[11px] text-slate-300 space-y-1.5">
+          <div class="font-extrabold text-amber-300">Hướng dẫn vận hành 3 trạm song song:</div>
+          <div>• <b>Trạm 1:</b> Chiếu <code>/draw?screen=LED_1</code> ↔ Điều khiển kênh <b>LED_1</b></div>
+          <div>• <b>Trạm 2:</b> Chiếu <code>/draw?screen=LED_2</code> ↔ Điều khiển kênh <b>LED_2</b></div>
+          <div>• <b>Trạm 3:</b> Chiếu <code>/draw?screen=LED_3</code> ↔ Điều khiển kênh <b>LED_3</b></div>
+          <div class="pt-1.5 text-slate-400 border-t border-slate-500/20">
+            Phím tắt trên màn LED: <b>F</b> (Full màn hình) • <b>+/-</b> (Chỉnh cỡ chữ LED) • <b>Space</b> (Quay) • <b>Enter</b> (Mở nhanh) • <b>Esc</b> (Đóng bảng)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  let selectedScreenId = (urlParams.get('screen') || 'LED_1').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'LED_1';
+  let sessions = [];
+  let screensMap = {};
+
+  const SCREEN_LABELS = {
+    LED_1: 'Trạm 1 (Sân khấu chính / PRO A)',
+    LED_2: 'Trạm 2 (Khu vực PRO B)',
+    LED_3: 'Trạm 3 (Khu vực CCD / IDL)'
+  };
+
+  const statusMap = {
+    IDLE: '🟢 Sẵn sàng quay',
+    SPINNING: '🎡 Đang xoay vòng quay...',
+    REVEALING_CHESTS: '💥 Đang nổ 10 hòm lộc...',
+    OVERLAY_OPEN: '🎉 Đang mở bảng vinh danh'
+  };
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const toast = (msg, type = 'success') => (window.notify ? window.notify(msg, type) : alert(msg));
+
+  function getSelectedScreenState() {
+    return screensMap[selectedScreenId] || {
+      screenId: selectedScreenId,
+      activeSessionId: null,
+      queuedSessionId: null,
+      viewMode: 'wheel',
+      stageStatus: 'IDLE',
+      connectedStages: 0
+    };
+  }
+
+  window.selectScreen = (screenId) => {
+    selectedScreenId = screenId;
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('screen', screenId);
+    window.history.replaceState({}, '', nextUrl);
+    renderAll();
+  };
+
+  window.openSelectedLed = () => {
+    window.open(`/draw?screen=${encodeURIComponent(selectedScreenId)}`, `led_${selectedScreenId}`);
+  };
+
+  window.copyLedUrl = async () => {
+    const full = `${window.location.origin}/draw?screen=${encodeURIComponent(selectedScreenId)}`;
+    try {
+      await navigator.clipboard.writeText(full);
+      toast(`Đã copy link trình chiếu ${selectedScreenId}!`, 'info');
+    } catch {
+      prompt(`Copy link màn chiếu ${selectedScreenId}:`, full);
+    }
+  };
+
+  function populateManagerFilter() {
+    const sel = document.getElementById('rmManager');
+    const prevVal = sel.value;
+    const groupVal = document.getElementById('rmGroup').value;
+
+    const managers = [...new Set(
+      sessions
+        .filter((s) => (!groupVal || s.group_code === groupVal) && s.manager_name)
+        .map((s) => s.manager_name)
+    )].sort((a, b) => a.localeCompare(b, 'vi'));
+
+    sel.innerHTML = `<option value="">👤 Tất cả Quản đốc (${managers.length})</option>` +
+      managers.map((m) => `<option value="${esc(m)}">QĐ: ${esc(m)}</option>`).join('');
+
+    if (prevVal && managers.includes(prevVal)) sel.value = prevVal;
+    else sel.value = '';
+  }
+
+  window.resetRemoteFilters = () => {
+    document.getElementById('rmSearch').value = '';
+    document.getElementById('rmDate').value = '';
+    document.getElementById('rmGroup').value = '';
+    populateManagerFilter();
+    document.getElementById('rmManager').value = '';
+    document.getElementById('rmShift').value = '';
+    document.getElementById('rmPrize').value = '';
+    document.getElementById('rmHideDone').value = '0';
+    renderSessionsTable();
+    toast('Đã đặt lại toàn bộ bộ lọc phiên quay!', 'info');
+  };
+
+  window.quickFilter = (kind) => {
+    if (kind === 'unfinished') {
+      const sel = document.getElementById('rmHideDone');
+      sel.value = sel.value === '1' ? '0' : '1';
+    } else if (kind === 'date_19') {
+      document.getElementById('rmDate').value = '2027-01-19';
+    } else if (kind === 'date_20') {
+      document.getElementById('rmDate').value = '2027-01-20';
+    } else if (kind === 'date_21') {
+      document.getElementById('rmDate').value = '2027-01-21';
+    } else if (kind === 'shift_C1') {
+      const sh = document.getElementById('rmShift');
+      sh.value = sh.value === 'C1' ? '' : 'C1';
+    } else if (kind === 'shift_C2') {
+      const sh = document.getElementById('rmShift');
+      sh.value = sh.value === 'C2' ? '' : 'C2';
+    }
+    renderSessionsTable();
+  };
+
+  function getFilteredSessions() {
+    const q = document.getElementById('rmSearch').value.trim().toLowerCase();
+    const d = document.getElementById('rmDate').value;
+    const g = document.getElementById('rmGroup').value;
+    const m = document.getElementById('rmManager').value;
+    const sh = document.getElementById('rmShift').value;
+    const pr = document.getElementById('rmPrize').value;
+    const hideDone = document.getElementById('rmHideDone').value === '1';
+
+    return sessions.filter((s) => {
+      if (d && s.event_date.slice(0, 10) !== d) return false;
+      if (g && s.group_code !== g) return false;
+      if (m && (s.manager_name || '') !== m) return false;
+      if (sh && s.shift_bucket !== sh) return false;
+      if (pr && String(s.prize_code) !== pr) return false;
+      if (hideDone && s.drawn_qty >= s.target_qty) return false;
+      if (q) {
+        const hay = `${s.session_code} ${s.group_code} ${s.manager_name || ''} ${s.shift_bucket} ${s.prize_name}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  window.autoPickNextSession = () => {
+    const st = getSelectedScreenState();
+    if (st.queuedSessionId) {
+      sendCmd('SET_SESSION', { sessionId: st.queuedSessionId });
+      return;
+    }
+    const lockedByOther = new Set();
+    Object.values(screensMap).forEach((sc) => {
+      if (sc.screenId !== selectedScreenId && sc.activeSessionId) lockedByOther.add(Number(sc.activeSessionId));
+    });
+    const candidates = getFilteredSessions().filter((s) => s.drawn_qty < s.target_qty && !lockedByOther.has(Number(s.id)) && Number(s.id) !== Number(st.activeSessionId));
+    if (!candidates.length) {
+      return toast('Không còn phiên chưa xong nào trong bộ lọc hiện tại!', 'warning');
+    }
+    sendCmd('SET_SESSION', { sessionId: candidates[0].id });
+    toast(`Đã tự động chuyển sang ${candidates[0].session_code}!`, 'success');
+  };
+
+  async function loadRemoteData() {
+    const res = await fetch('/api/admin/remote/state');
+    const data = await res.json();
+    sessions = data.sessions || [];
+    screensMap = data.screens || {};
+    updateStock(data.kk_stock || []);
+    populateManagerFilter();
+    renderAll();
+  }
+
+  function updateStock(stocks) {
+    const n = stocks.find((x) => x.name.toLowerCase().includes('mỳ'));
+    const r = stocks.find((x) => x.name.toLowerCase().includes('gạo'));
+    if (n) document.getElementById('rmNoodle').textContent = n.remaining;
+    if (r) document.getElementById('rmRice').textContent = r.remaining;
+  }
+
+  function renderScreenSwitcher() {
+    const screenIds = Object.keys(screensMap);
+    if (!screenIds.includes(selectedScreenId)) screenIds.push(selectedScreenId);
+
+    document.getElementById('screenSwitcherGrid').innerHTML = screenIds.map((id) => {
+      const st = screensMap[id] || { screenId: id, connectedStages: 0, stageStatus: 'IDLE', activeSessionId: null };
+      const isSelected = id === selectedScreenId;
+      const online = Number(st.connectedStages || 0) > 0;
+      const activeSess = sessions.find((s) => Number(s.id) === Number(st.activeSessionId));
+      return `
+        <div onclick="selectScreen('${esc(id)}')"
+          class="cursor-pointer glass-card rounded-2xl p-4 transition-all border-2 ${isSelected ? 'border-amber-400 ring-2 ring-amber-400/25 bg-amber-500/10' : 'border-slate-500/20 hover:border-amber-400/40'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg font-black text-xs ${isSelected ? 'tri-btn shadow' : 'bg-slate-500/20 text-slate-200'}">${esc(id)}</span>
+              <span class="text-xs font-bold text-slate-400">${esc(SCREEN_LABELS[id] || 'Màn hình phụ')}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${online ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">
+              ${online ? `🟢 ${st.connectedStages} màn LED` : '🔴 Chưa mở'}
+            </span>
+          </div>
+          <div class="mt-2.5 text-xs font-extrabold truncate ${activeSess ? '' : 'text-slate-400 italic'}">
+            ${activeSess ? `${esc(activeSess.prize_name)} — ${esc(activeSess.group_code)}${activeSess.manager_name ? ' • QĐ ' + esc(activeSess.manager_name) : ''}${activeSess.shift_bucket !== 'ALL' ? ' • Ca ' + esc(activeSess.shift_bucket) : ''}` : 'Chưa gán phiên quay'}
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+            <span>${statusMap[st.stageStatus] || st.stageStatus}</span>
+            <span class="font-mono font-bold text-amber-300">${activeSess ? `${activeSess.drawn_qty}/${activeSess.target_qty}` : '—'}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  async function renderSelectedChannel() {
+    const st = getSelectedScreenState();
+    document.getElementById('activeChannelBadge').textContent = `ĐANG ĐIỀU KHIỂN: ${selectedScreenId}`;
+    document.getElementById('btnOpenLedName').textContent = selectedScreenId;
+    document.getElementById('ledUrlPreview').textContent = `/draw?screen=${selectedScreenId}`;
+    document.querySelectorAll('.lblSelScreen').forEach((el) => (el.textContent = selectedScreenId));
+
+    const online = Number(st.connectedStages || 0) > 0;
+    document.getElementById('ledStatusPill').textContent = `${online ? '🟢 Online' : '🔴 Offline'} • ${statusMap[st.stageStatus] || st.stageStatus} (${st.viewMode === 'overview' ? 'Bục cơ cấu' : 'Vòng quay'})`;
+
+    // Highlight active view mode button
+    const isOv = st.viewMode === 'overview';
+    document.getElementById('btnViewOverview').classList.toggle('ring-2', isOv);
+    document.getElementById('btnViewOverview').classList.toggle('ring-purple-400', isOv);
+    document.getElementById('btnViewWheel').classList.toggle('ring-2', !isOv);
+    document.getElementById('btnViewWheel').classList.toggle('ring-sky-400', !isOv);
+
+    const cur = sessions.find((s) => Number(s.id) === Number(st.activeSessionId));
+    if (cur) {
+      const pct = cur.target_qty ? Math.min(100, Math.round((cur.drawn_qty / cur.target_qty) * 100)) : 0;
+      document.getElementById('curSessionTitle').textContent = `${cur.prize_name} — ${cur.group_code}${cur.manager_name ? ' • QĐ ' + cur.manager_name : ''}${cur.shift_bucket !== 'ALL' ? ' • Ca ' + cur.shift_bucket : ''}`;
+      document.getElementById('curSessionMeta').textContent = `${cur.event_date.slice(0,10)} • ${cur.session_code} • Mỗi lượt ${cur.batch_size} người`;
+      document.getElementById('curProgress').textContent = `${cur.drawn_qty}/${cur.target_qty} (${pct}%)`;
+      document.getElementById('curProgressBar').style.width = `${pct}%`;
+      document.getElementById('curDoneSuggest').classList.toggle('hidden', cur.drawn_qty < cur.target_qty);
+      try {
+        const er = await fetch(`/api/sessions/${cur.id}/eligible-count`);
+        const ed = await er.json();
+        document.getElementById('curPool').textContent = ed.eligible_count ?? 0;
+      } catch {}
+    } else {
+      document.getElementById('curSessionTitle').textContent = `Chưa gán phiên cho ${selectedScreenId}`;
+      document.getElementById('curSessionMeta').textContent = 'Lọc Quản đốc / Ca ở bảng dưới rồi bấm "📡 Đẩy lên LED"';
+      document.getElementById('curProgress').textContent = '0/0';
+      document.getElementById('curProgressBar').style.width = '0%';
+      document.getElementById('curPool').textContent = '0';
+      document.getElementById('curDoneSuggest').classList.add('hidden');
+    }
+
+    const queued = sessions.find((s) => Number(s.id) === Number(st.queuedSessionId));
+    const btnPromote = document.getElementById('btnPromoteQueue');
+    if (queued) {
+      document.getElementById('queuedSessionTitle').textContent = `${queued.prize_name} — ${queued.group_code}${queued.manager_name ? ' • QĐ ' + queued.manager_name : ''}${queued.shift_bucket !== 'ALL' ? ' • Ca ' + queued.shift_bucket : ''}`;
+      document.getElementById('queuedSessionMeta').textContent = `Còn ${queued.target_qty - queued.drawn_qty}/${queued.target_qty} giải • ${queued.session_code}`;
+      btnPromote.disabled = false;
+    } else {
+      document.getElementById('queuedSessionTitle').textContent = 'Chưa hẹn phiên kế tiếp';
+      document.getElementById('queuedSessionMeta').textContent = 'Bấm nút "📌 Hẹn kế" ở bảng dưới để chuẩn bị sẵn phiên tiếp theo';
+      btnPromote.disabled = true;
+    }
+  }
+
+  function renderSessionsTable() {
+    const st = getSelectedScreenState();
+    const list = getFilteredSessions();
+
+    const lockedByOther = {};
+    Object.values(screensMap).forEach((sc) => {
+      if (sc.screenId === selectedScreenId) return;
+      if (sc.activeSessionId) lockedByOther[Number(sc.activeSessionId)] = sc.screenId;
+    });
+
+    const hideDone = document.getElementById('rmHideDone').value === '1';
+    const qfBtn = document.getElementById('qf-unfinished');
+    if (qfBtn) {
+      qfBtn.className = hideDone
+        ? 'px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-300 transition'
+        : 'px-2.5 py-1 rounded-lg royal-outline-btn transition';
+    }
+
+    document.getElementById('rmFilteredBadge').textContent = `${list.length} / ${sessions.length} phiên`;
+    const totRem = list.reduce((acc, x) => acc + Math.max(0, x.target_qty - x.drawn_qty), 0);
+    document.getElementById('rmSummaryTotals').textContent = `Tổng giải còn lại trong bộ lọc: ${totRem.toLocaleString()} suất`;
+
+    document.getElementById('rmSessionsBody').innerHTML = list.map((s) => {
+      const isActiveHere = Number(s.id) === Number(st.activeSessionId);
+      const isQueuedHere = Number(s.id) === Number(st.queuedSessionId);
+      const otherOwner = lockedByOther[Number(s.id)];
+      const done = s.drawn_qty >= s.target_qty;
+      const pct = s.target_qty ? Math.min(100, Math.round((s.drawn_qty / s.target_qty) * 100)) : 0;
+
+      return `
+        <tr class="${isActiveHere ? 'bg-emerald-500/15' : otherOwner ? 'bg-rose-500/10 opacity-75' : isQueuedHere ? 'bg-amber-500/10' : ''}">
+          <td>
+            <div class="font-mono font-extrabold ${isActiveHere ? 'text-emerald-400' : otherOwner ? 'text-rose-400' : 'text-sky-400'}">
+              ${isActiveHere ? '▶ ' : isQueuedHere ? '📌 ' : otherOwner ? '🔒 ' : ''}${esc(s.session_code)}
+            </div>
+            <div class="text-[10px] font-mono text-slate-400">${esc(s.event_date.slice(0, 10))}</div>
+          </td>
+          <td>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-300 font-black text-[11px]">${esc(s.group_code)}</span>
+              ${s.manager_name ? `<span class="px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-400/30 text-purple-300 font-bold text-[11px]">QĐ ${esc(s.manager_name)}</span>` : ''}
+              ${s.shift_bucket !== 'ALL' ? `<span class="px-2 py-0.5 rounded-md ${s.shift_bucket === 'C1' ? 'bg-sky-500/15 border-sky-400/30 text-sky-300' : 'bg-pink-500/15 border-pink-400/30 text-pink-300'} border font-black text-[11px]">Ca ${esc(s.shift_bucket)}</span>` : ''}
+            </div>
+          </td>
+          <td class="font-bold">${esc(s.prize_name)}</td>
+          <td class="text-center">
+            <div class="font-extrabold ${done ? 'text-emerald-400' : 'text-amber-300'}">${s.drawn_qty} / ${s.target_qty}</div>
+            <div class="w-full h-1.5 rounded-full bg-slate-500/20 overflow-hidden mt-1">
+              <div class="h-full ${done ? 'bg-emerald-500' : 'tri-btn'}" style="width:${pct}%"></div>
+            </div>
+          </td>
+          <td class="text-right whitespace-nowrap space-x-1.5">
+            ${otherOwner
+              ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold">🔒 Đang ở ${esc(otherOwner)}</span>`
+              : `
+                <button type="button" onclick="sendCmd('QUEUE_SESSION', { sessionId: ${s.id} })" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 font-bold transition">
+                  📌 Hẹn kế
+                </button>
+                <button type="button" onclick="sendCmd('SET_SESSION', { sessionId: ${s.id} })" class="px-3.5 py-1.5 rounded-lg ${isActiveHere ? 'bg-emerald-600 text-white' : 'tri-btn'} font-extrabold">
+                  ${isActiveHere ? `Đang chiếu (${esc(selectedScreenId)})` : `📡 Đẩy lên ${esc(selectedScreenId)}`}
+                </button>
+              `}
+          </td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="5" class="py-10 text-center text-slate-400">Không có phiên phù hợp với bộ lọc Quản đốc / Ca hiện tại.</td></tr>';
+  }
+
+  function renderAll() {
+    renderScreenSwitcher();
+    renderSelectedChannel();
+    renderSessionsTable();
+  }
+
+  window.sendCmd = async (command, payload = {}) => {
+    const res = await fetch('/api/admin/remote/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ screenId: selectedScreenId, command, payload })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.message || 'Lỗi gửi lệnh điều khiển', 'error');
+    if (data.screens) {
+      screensMap = data.screens;
+      renderAll();
+    }
+  };
+
+  document.getElementById('btnPromoteQueue').addEventListener('click', () => {
+    const st = getSelectedScreenState();
+    if (st.queuedSessionId) {
+      sendCmd('SET_SESSION', { sessionId: st.queuedSessionId });
+      toast(`Đã đẩy phiên chờ lên ${selectedScreenId}!`, 'success');
+    }
+  });
+  document.getElementById('btnClearQueue').addEventListener('click', () => sendCmd('QUEUE_SESSION', { sessionId: null }));
+
+  document.getElementById('rngMajorMs').addEventListener('input', (e) => {
+    document.getElementById('lblMajorSec').textContent = (Number(e.target.value) / 1000).toFixed(1);
+  });
+  document.getElementById('rngKkMs').addEventListener('input', (e) => {
+    document.getElementById('lblKkSec').textContent = (Number(e.target.value) / 1000).toFixed(1);
+  });
+  document.getElementById('rngChestMs').addEventListener('input', (e) => {
+    document.getElementById('lblChestMs').textContent = e.target.value;
+  });
+
+  document.getElementById('btnSaveTiming').addEventListener('click', async () => {
+    await sendCmd('UPDATE_STAGE_CONFIG', {
+      majorSpinMs: Number(document.getElementById('rngMajorMs').value),
+      kkSpinMs: Number(document.getElementById('rngKkMs').value),
+      kkChestRevealDelayMs: Number(document.getElementById('rngChestMs').value),
+      kkLayout: document.getElementById('selKkLayout').value,
+      autoAdvanceMajor: document.getElementById('chkRmAuto').checked,
+      enableSound: document.getElementById('chkRmSound').checked,
+      enableFireworks: document.getElementById('chkRmFw').checked,
+      showStageSessionBadge: document.getElementById('chkRmBadge').checked
+    });
+    toast('Đã đồng bộ nhịp độ & hiệu ứng tới toàn bộ màn LED!', 'success');
+  });
+
+  document.getElementById('btnSaveNotes').addEventListener('click', async () => {
+    await sendCmd('UPDATE_STAGE_CONFIG', { mcNotes: document.getElementById('txtMcNotes').value });
+    toast('Đã lưu ghi chú kịch bản điều hành!', 'info');
+  });
+
+  document.getElementById('rmGroup').addEventListener('change', () => {
+    populateManagerFilter();
+    renderSessionsTable();
+  });
+  document.getElementById('rmSearch').addEventListener('input', renderSessionsTable);
+  ['rmDate', 'rmManager', 'rmShift', 'rmPrize', 'rmHideDone'].forEach((id) => {
+    document.getElementById(id).addEventListener('change', renderSessionsTable);
+  });
+
+  const socket = io();
+  socket.on('remote:state', (allScreens) => {
+    screensMap = allScreens || {};
+    renderAll();
+  });
+  socket.on('realtime:update', ({ snapshot }) => {
+    if (snapshot?.kk_stock) updateStock(snapshot.kk_stock);
+    loadRemoteData();
+  });
+
+  loadRemoteData();
+</script>
+</body>
+</html>

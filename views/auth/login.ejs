@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng Nhập Hệ Thống — Lucky Draw Tết 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <script src="/js/theme.js"></script>
+</head>
+<body class="tri-ambient min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+  <!-- Trang trí cành đào/mai góc trên tạo không khí Tết -->
+  <img src="/images/decor/corner-blossom-left.svg" alt="" class="fixed top-0 left-0 w-44 sm:w-64 opacity-70 pointer-events-none select-none" />
+  <img src="/images/decor/corner-blossom-right.svg" alt="" class="fixed top-0 right-0 w-44 sm:w-64 opacity-70 pointer-events-none select-none" />
+
+  <button type="button" onclick="toggleTheme()" class="fixed top-4 right-4 z-20 royal-outline-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+    <span id="themeIcon">🌙</span>
+    <span id="themeLabel" class="hidden sm:inline">Giao diện Tối</span>
+  </button>
+
+  <div class="relative z-10 glass-card w-full max-w-lg rounded-3xl p-7 sm:p-9 space-y-6 border border-amber-500/30 shadow-2xl">
+    <div class="text-center space-y-2">
+      <div class="w-16 h-16 mx-auto rounded-2xl tri-btn flex items-center justify-center text-3xl shadow-xl">🏮</div>
+      <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-extrabold uppercase tracking-widest">
+        <span>XUÂN ĐINH MÙI 2027</span>
+        <span>•</span>
+        <span>ANTI-CHEAT SHA-256</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black tri-gradient-text tracking-tight">LUCKY DRAW GALA</h1>
+      <p class="text-xs sm:text-sm text-slate-400">Chọn vai trò vận hành và xác thực mã PIN bảo mật</p>
+    </div>
+
+    <form id="loginForm" class="space-y-5">
+      <input type="hidden" id="nextUrl" value="<%= nextUrl %>" />
+      <input type="hidden" id="role" value="ADMIN" />
+
+      <!-- 3 Thẻ Chọn Vai Trò Trực Quan -->
+      <div>
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">1. Chọn Vai Trò Truy Cập</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-role-card="ADMIN" onclick="pickRole('ADMIN')"
+                  class="role-card p-3 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-center space-y-1 transition">
+            <div class="text-2xl">🛡️</div>
+            <div class="text-xs font-black">ADMIN</div>
+            <div class="text-[10px] text-slate-400 leading-tight">Quản trị toàn hệ thống</div>
+          </button>
+          <button type="button" data-role-card="MC" onclick="pickRole('MC')"
+                  class="role-card p-3 rounded-2xl border border-slate-500/25 bg-slate-500/5 hover:border-amber-400/40 text-center space-y-1 transition">
+            <div class="text-2xl">📡</div>
+            <div class="text-xs font-black">MC / LED</div>
+            <div class="text-[10px] text-slate-400 leading-tight">Điều khiển 3 màn quay</div>
+          </button>
+          <button type="button" data-role-card="CLAIM" onclick="pickRole('CLAIM')"
+                  class="role-card p-3 rounded-2xl border border-slate-500/25 bg-slate-500/5 hover:border-amber-400/40 text-center space-y-1 transition">
+            <div class="text-2xl">🎁</div>
+            <div class="text-xs font-black">PHÁT QUÀ</div>
+            <div class="text-[10px] text-slate-400 leading-tight">Đối soát & trao thưởng</div>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">2. Mã PIN Xác Thực</label>
+        <div class="relative">
+          <input type="password" id="pin" required autofocus placeholder="Nhập mã PIN vận hành..."
+                 class="ui-input w-full px-4 py-3.5 pr-12 text-base font-mono tracking-[0.25em] font-bold" />
+          <button type="button" onclick="togglePinVis()" id="btnPinVis"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-sm px-1.5 py-1">
+            👁️
+          </button>
+        </div>
+      </div>
+
+      <div id="errBox" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-500/40 rounded-xl p-3.5"></div>
+
+      <button id="btnSubmitLogin" type="submit" class="w-full py-4 rounded-2xl tri-btn font-black text-sm tracking-wider uppercase shadow-xl">
+        🚀 ĐĂNG NHẬP HỆ THỐNG
+      </button>
+    </form>
+
+    <div class="text-center text-[11px] text-slate-400 pt-3 border-t border-slate-500/20">
+      Mã PIN mặc định (<code class="text-amber-300">.env</code>): ADMIN <code class="px-1.5 py-0.5 rounded bg-slate-500/15">admin2027</code> • MC <code class="px-1.5 py-0.5 rounded bg-slate-500/15">mc2027</code> • CLAIM <code class="px-1.5 py-0.5 rounded bg-slate-500/15">claim2027</code>
+    </div>
+  </div>
+
+  <script>
+    window.pickRole = (role) => {
+      document.getElementById('role').value = role;
+      document.querySelectorAll('.role-card').forEach((card) => {
+        const act = card.dataset.roleCard === role;
+        card.className = act
+          ? 'role-card p-3 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-center space-y-1 transition shadow-md'
+          : 'role-card p-3 rounded-2xl border border-slate-500/25 bg-slate-500/5 hover:border-amber-400/40 text-center space-y-1 transition';
+      });
+      document.getElementById('pin').focus();
+    };
+
+    window.togglePinVis = () => {
+      const inp = document.getElementById('pin');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('errBox');
+      const btn = document.getElementById('btnSubmitLogin');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '⏳ ĐANG XÁC THỰC...';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            role: document.getElementById('role').value,
+            pin: document.getElementById('pin').value,
+            next: document.getElementById('nextUrl').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = '⚠️ ' + (data.message || 'Mã PIN không chính xác');
+          errBox.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = '🚀 ĐĂNG NHẬP HỆ THỐNG';
+          return;
+        }
+        window.location.href = data.redirect;
+      } catch {
+        errBox.textContent = '⚠️ Không thể kết nối máy chủ. Vui lòng thử lại.';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = '🚀 ĐĂNG NHẬP HỆ THỐNG';
+      }
+    });
+  </script>
+</body>
+</html>

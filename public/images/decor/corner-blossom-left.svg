@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380">
+  <defs>
+    <radialGradient id="lanGlowL" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lanBodyL" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#ff7b54"/>
+      <stop offset="45%" stop-color="#e11d24"/>
+      <stop offset="100%" stop-color="#6b0505"/>
+    </radialGradient>
+    <linearGradient id="goldTrimL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#92400e"/>
+      <stop offset="50%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <radialGradient id="maiPetalL" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#fef08a"/>
+      <stop offset="80%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+    <radialGradient id="daoPetalL" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fff1f2"/>
+      <stop offset="45%" stop-color="#fda4af"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sweeping Sculpted Apricot Branches -->
+  <path d="M-14 14 C78 18, 168 58, 276 44 C324 38, 362 18, 404 8" fill="none" stroke="#3f1705" stroke-width="14" stroke-linecap="round"/>
+  <path d="M-14 14 C78 18, 168 58, 276 44 C324 38, 362 18, 404 8" fill="none" stroke="#854d0e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M74 30 C124 72, 178 96, 248 108" fill="none" stroke="#451a03" stroke-width="9" stroke-linecap="round"/>
+  <path d="M16 42 C56 96, 102 124, 158 142" fill="none" stroke="#451a03" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M196 48 C230 18, 264 12, 304 8" fill="none" stroke="#451a03" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Grand Imperial Palace Lantern #1 -->
+  <g transform="translate(96, 82)">
+    <circle cx="0" cy="60" r="68" fill="url(#lanGlowL)"/>
+    <line x1="0" y1="-38" x2="0" y2="12" stroke="#fde047" stroke-width="3.5"/>
+    <rect x="-22" y="10" width="44" height="11" rx="4" fill="url(#goldTrimL)" stroke="#78350f" stroke-width="1.2"/>
+    <ellipse cx="0" cy="60" rx="46" ry="41" fill="url(#lanBodyL)" stroke="#fde047" stroke-width="3"/>
+    <ellipse cx="0" cy="60" rx="30" ry="41" fill="none" stroke="#fde047" stroke-width="1.5" opacity="0.7"/>
+    <ellipse cx="0" cy="60" rx="14" ry="41" fill="none" stroke="#fde047" stroke-width="1.3" opacity="0.6"/>
+    <circle cx="0" cy="60" r="15" fill="#991b1b" stroke="#fef08a" stroke-width="2.2"/>
+    <text x="0" y="65" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="900" fill="#fef08a">PHÚC</text>
+    <rect x="-20" y="99" width="40" height="10" rx="4" fill="url(#goldTrimL)" stroke="#78350f" stroke-width="1.2"/>
+    <!-- Silk Tassel -->
+    <line x1="0" y1="109" x2="0" y2="126" stroke="#fde047" stroke-width="3.5"/>
+    <circle cx="0" cy="128" r="6" fill="#f59e0b" stroke="#fffbeb" stroke-width="1.8"/>
+    <path d="M-10 133 L10 133 L14 192 L-14 192 Z" fill="#f59e0b"/>
+    <line x1="-4" y1="135" x2="-6" y2="192" stroke="#fffbeb" stroke-width="1.4" opacity="0.8"/>
+    <line x1="4" y1="135" x2="6" y2="192" stroke="#fffbeb" stroke-width="1.4" opacity="0.8"/>
+  </g>
+
+  <!-- Secondary Palace Lantern #2 -->
+  <g transform="translate(206, 62) scale(0.78)">
+    <circle cx="0" cy="58" r="60" fill="url(#lanGlowL)"/>
+    <line x1="0" y1="-22" x2="0" y2="12" stroke="#fde047" stroke-width="3.5"/>
+    <rect x="-20" y="10" width="40" height="10" rx="4" fill="url(#goldTrimL)"/>
+    <ellipse cx="0" cy="58" rx="42" ry="38" fill="url(#lanBodyL)" stroke="#fde047" stroke-width="3"/>
+    <ellipse cx="0" cy="58" rx="24" ry="38" fill="none" stroke="#fde047" stroke-width="1.5" opacity="0.7"/>
+    <circle cx="0" cy="58" r="14" fill="#991b1b" stroke="#fef08a" stroke-width="2"/>
+    <text x="0" y="63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="900" fill="#fef08a">LỘC</text>
+    <rect x="-18" y="94" width="36" height="10" rx="4" fill="url(#goldTrimL)"/>
+    <line x1="0" y1="104" x2="0" y2="120" stroke="#fde047" stroke-width="3"/>
+    <circle cx="0" cy="122" r="5.5" fill="#f59e0b" stroke="#fffbeb" stroke-width="1.5"/>
+    <path d="M-8 127 L8 127 L12 178 L-12 178 Z" fill="#f59e0b"/>
+  </g>
+
+  <!-- Hanging Lucky Diamond Knot & Firecrackers on Far Left -->
+  <g transform="translate(32, 92)">
+    <line x1="0" y1="-52" x2="0" y2="0" stroke="#fde047" stroke-width="3"/>
+    <polygon points="0,0 27,27 0,54 -27,27" fill="#dc1616" stroke="#fde047" stroke-width="3"/>
+    <polygon points="0,6 21,27 0,48 -21,27" fill="none" stroke="#fef08a" stroke-width="1.2" opacity="0.75"/>
+    <text x="0" y="33" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="900" fill="#fef08a">TẾT</text>
+    <!-- Mini firecrackers below charm -->
+    <rect x="-12" y="58" width="9" height="22" rx="3" transform="rotate(-14 -7 69)" fill="#ef4444" stroke="#fde047" stroke-width="1.5"/>
+    <rect x="3" y="62" width="9" height="22" rx="3" transform="rotate(14 7 73)" fill="#ef4444" stroke="#fde047" stroke-width="1.5"/>
+    <rect x="-11" y="82" width="9" height="22" rx="3" transform="rotate(-10 -6 93)" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/>
+    <rect x="2" y="86" width="9" height="22" rx="3" transform="rotate(12 6 97)" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/>
+    <path d="M-4 108 L4 108 L7 136 L-7 136 Z" fill="#f59e0b"/>
+  </g>
+
+  <!-- Reusable 5-Petal Sculpted Hoa Mai Definition -->
+  <defs>
+    <g id="flowerMaiL">
+      <circle cx="0" cy="-12" r="10" fill="url(#maiPetalL)"/>
+      <circle cx="11.4" cy="-3.7" r="10" fill="url(#maiPetalL)"/>
+      <circle cx="7" cy="9.7" r="10" fill="url(#maiPetalL)"/>
+      <circle cx="-7" cy="9.7" r="10" fill="url(#maiPetalL)"/>
+      <circle cx="-11.4" cy="-3.7" r="10" fill="url(#maiPetalL)"/>
+      <circle cx="0" cy="0" r="5" fill="#b91c1c"/>
+      <circle cx="0" cy="-3" r="1.4" fill="#fffbeb"/>
+      <circle cx="3" cy="1" r="1.4" fill="#fffbeb"/>
+      <circle cx="-3" cy="1" r="1.4" fill="#fffbeb"/>
+    </g>
+    <g id="flowerDaoL">
+      <circle cx="0" cy="-10" r="8.5" fill="url(#daoPetalL)"/>
+      <circle cx="9.5" cy="-3" r="8.5" fill="url(#daoPetalL)"/>
+      <circle cx="5.8" cy="8" r="8.5" fill="url(#daoPetalL)"/>
+      <circle cx="-5.8" cy="8" r="8.5" fill="url(#daoPetalL)"/>
+      <circle cx="-9.5" cy="-3" r="8.5" fill="url(#daoPetalL)"/>
+      <circle cx="0" cy="0" r="4" fill="#fef08a"/>
+    </g>
+  </defs>
+
+  <use href="#flowerMaiL" transform="translate(56, 26) scale(1.05)"/>
+  <use href="#flowerMaiL" transform="translate(128, 48) scale(1.22)"/>
+  <use href="#flowerDaoL" transform="translate(172, 36) scale(0.95)"/>
+  <use href="#flowerMaiL" transform="translate(244, 46) scale(1.1)"/>
+  <use href="#flowerMaiL" transform="translate(308, 30) scale(0.95)"/>
+  <use href="#flowerDaoL" transform="translate(152, 102) scale(0.85)"/>
+  <use href="#flowerMaiL" transform="translate(246, 106) scale(0.88)"/>
+  <use href="#flowerMaiL" transform="translate(30, 56) scale(0.85)"/>
+  <use href="#flowerDaoL" transform="translate(358, 18) scale(0.76)"/>
+
+  <!-- Emerald Spring Leaf Buds & Golden Sparkles -->
+  <ellipse cx="94" cy="22" rx="10" ry="4.5" transform="rotate(-28 94 22)" fill="#84cc16"/>
+  <ellipse cx="208" cy="26" rx="10" ry="4.5" transform="rotate(22 208 26)" fill="#65a30d"/>
+  <ellipse cx="278" cy="56" rx="9" ry="4" transform="rotate(-15 278 56)" fill="#84cc16"/>
+  <circle cx="336" cy="22" r="5.5" fill="#fef08a"/>
+  <circle cx="384" cy="12" r="4.5" fill="#f59e0b"/>
+</svg>

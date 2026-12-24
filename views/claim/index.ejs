@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bàn Đối Soát & Phát Quà — Lucky Draw Tết 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <script src="/js/theme.js"></script>
+</head>
+<body class="tri-ambient min-h-screen flex flex-col">
+  <!-- Thanh Header Bàn Phát Quà -->
+  <header class="glass-card sticky top-0 z-30 border-b border-amber-500/20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl tri-btn flex items-center justify-center text-lg shadow">🎁</span>
+        <div>
+          <div class="font-black text-sm sm:text-base tri-gradient-text leading-tight">BÀN ĐỐI SOÁT & TRAO THƯỞNG</div>
+          <div class="text-[11px] text-slate-400 font-semibold">Hỗ trợ máy quét mã vạch (Barcode Scanner) & tìm kiếm tức thì</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+          ✓ Đã phát phiên này: <b id="sessionClaimCount">0</b>
+        </span>
+        <button type="button" onclick="toggleTheme()" class="royal-outline-btn px-3 py-1.5 rounded-xl flex items-center gap-1">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel" class="hidden md:inline">Giao diện Tối</span>
+        </button>
+        <a href="/logout" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25">Thoát</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+    <!-- Thanh Quét Mã NV Tốc Độ Cao -->
+    <section class="page-hero space-y-3">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🔍 QUÉT MÃ THẺ NHÂN VIÊN HOẶC NHẬP HỌ TÊN</div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <input id="qInput" type="text" autofocus placeholder="VD: 080232 hoặc Nguyễn Văn A..."
+                 class="ui-input w-full px-4 py-3.5 pr-11 text-lg sm:text-xl font-mono font-extrabold tracking-wider" />
+          <button type="button" onclick="clearSearch()" title="Xóa ô nhập (Esc)"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-400 font-bold px-2 py-1">
+            ✕
+          </button>
+        </div>
+        <button id="btnSearch" type="button" class="px-8 py-3.5 rounded-xl tri-btn font-black text-base shadow-lg">
+          TRA CỨU NGAY
+        </button>
+      </div>
+      <div class="text-[11px] text-slate-400">
+        💡 Giữ nguyên số <b>0</b> đứng đầu Mã nhân viên • Nhấn <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">Enter</kbd> để tra cứu ngay khi quét thẻ.
+      </div>
+    </section>
+
+    <!-- Kết quả tra cứu -->
+    <section id="resultsWrap" class="space-y-3.5">
+      <div class="glass-card rounded-2xl p-10 text-center text-slate-400 space-y-2">
+        <div class="text-4xl">🏷️</div>
+        <div class="font-bold text-sm text-slate-300">Sẵn sàng quét thẻ nhân viên nhận quà</div>
+        <div class="text-xs">Nhập Mã NV hoặc quét mã vạch trên thẻ nhân sự để kiểm tra hạng giải & xác nhận trao quà.</div>
+      </div>
+    </section>
+
+    <!-- Lịch sử vừa phát gần đây trên máy này -->
+    <section id="recentClaimSection" class="hidden glass-card rounded-2xl p-5 space-y-3">
+      <div class="text-xs font-black uppercase tracking-wider text-emerald-400">🕒 Vừa Xác Nhận Phát Gần Đây Trên Thiết Bị Này</div>
+      <div id="recentClaimList" class="divide-y divide-slate-500/15 text-xs"></div>
+    </section>
+  </main>
+
+  <script>
+    const MEDIA = <%- JSON.stringify((settings && settings.media) || {}) %>;
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const toast = (msg, type = 'success') => (window.notify ? window.notify(msg, type) : alert(msg));
+    const prizeNames = {
+      1: '👑 GIẢI ĐẠI CÁT',
+      2: '🥈 GIẢI PHÚC',
+      3: '🥉 GIẢI LỘC',
+      4: '🎁 GIẢI THỌ'
+    };
+
+    let localClaimCounter = 0;
+    const recentClaims = [];
+
+    function pickGiftThumb(row) {
+      const code = Number(row.won_prize_code);
+      if (code === 1) return MEDIA.prize_1;
+      if (code === 2) return MEDIA.prize_2;
+      if (code === 3) return MEDIA.prize_3;
+      const g = (row.won_gift_name || '').toLowerCase();
+      if (g.includes('mỳ')) return MEDIA.gift_noodle || MEDIA.prize_4_group;
+      if (g.includes('gạo')) return MEDIA.gift_rice || MEDIA.prize_4_group;
+      return MEDIA.prize_4_group;
+    }
+
+    window.clearSearch = () => {
+      const inp = document.getElementById('qInput');
+      inp.value = '';
+      inp.focus();
+    };
+
+    async function search() {
+      const q = document.getElementById('qInput').value.trim();
+      if (!q) return;
+      const res = await fetch(`/api/claim/search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      const rows = data.results || [];
+
+      if (!rows.length) {
+        document.getElementById('resultsWrap').innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center border border-rose-500/40 space-y-1.5">
+            <div class="text-3xl">🔎</div>
+            <div class="text-rose-400 font-black text-base">Không tìm thấy nhân viên khớp với "${esc(q)}"</div>
+            <div class="text-xs text-slate-400">Vui lòng kiểm tra lại số 0 đầu Mã NV hoặc tìm theo Họ tên.</div>
+          </div>`;
+        return;
+      }
+
+      document.getElementById('resultsWrap').innerHTML = rows.map((r) => {
+        if (r.won_prize_code === null) {
+          return `
+            <div class="glass-card rounded-2xl p-5 border border-rose-500/30 flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <div class="text-base font-black"><span class="font-mono text-slate-300 mr-1.5">${esc(r.emp_id)}</span> — ${esc(r.full_name)}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${esc(r.group_code)} • QĐ: ${esc(r.manager_name || '-')} • Bộ phận: ${esc(r.section || '-')}</div>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-extrabold">Chưa trúng giải</span>
+            </div>`;
+        }
+
+        const claimed = r.claim_status === 'CLAIMED';
+        const thumb = pickGiftThumb(r);
+        const isNoodle = (r.won_gift_name || '').toLowerCase().includes('mỳ');
+        const isRice = (r.won_gift_name || '').toLowerCase().includes('gạo');
+        const giftBadgeCls = isNoodle ? 'gift-noodle' : isRice ? 'gift-rice' : 'bg-amber-500/20 text-amber-300 border border-amber-400/50';
+
+        return `
+          <div class="glass-card rounded-2xl p-5 sm:p-6 border-2 ${claimed ? 'border-slate-500/35 opacity-85' : 'border-emerald-500/65 shadow-xl'} flex flex-wrap justify-between items-center gap-5">
+            <div class="flex items-center gap-4 min-w-0">
+              ${thumb ? `
+                <div class="w-20 h-20 rounded-2xl stage-preview-well border border-amber-400/40 p-2 flex items-center justify-center shrink-0">
+                  <img src="${esc(thumb)}" alt="" class="max-h-full max-w-full object-contain drop-shadow" />
+                </div>
+              ` : ''}
+              <div class="space-y-1.5 min-w-0">
+                <div class="text-xl sm:text-2xl font-black leading-tight">
+                  <span class="font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-400/30 mr-1.5">${esc(r.emp_id)}</span>${esc(r.full_name)}
+                </div>
+                <div class="text-xs font-semibold text-slate-400">
+                  Nhóm: <b class="text-slate-200">${esc(r.group_code)}</b> • Quản đốc: <b class="text-slate-200">${esc(r.manager_name || '-')}</b> • Bộ phận: <b class="text-slate-200">${esc(r.section || '-')}</b> • Ca: <b class="text-slate-200">${esc(r.shift_raw || '-')}</b>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-black text-sm ${giftBadgeCls}">
+                  <span>${prizeNames[r.won_prize_code] || 'Giải thưởng'}:</span>
+                  <span>${esc(r.won_gift_name)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="shrink-0">
+              ${claimed
+                ? `<div class="px-4 py-3 rounded-xl bg-slate-500/20 border border-slate-500/30 text-slate-300 text-xs font-extrabold">✓ ĐÃ NHẬN QUÀ LÚC ${esc(r.claimed_at)}</div>`
+                : `<button type="button" onclick="claim('${esc(r.emp_id)}', '${esc(r.full_name)}', '${esc(r.won_gift_name)}')"
+                           class="px-7 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm sm:text-base shadow-xl transition">
+                     ✓ XÁC NHẬN PHÁT QUÀ
+                   </button>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.claim = async (empId, fullName, giftName) => {
+      const res = await fetch(`/api/employees/${encodeURIComponent(empId)}/claim`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Lỗi xác nhận phát quà', 'error');
+
+      localClaimCounter += 1;
+      document.getElementById('sessionClaimCount').textContent = localClaimCounter;
+
+      recentClaims.unshift({
+        empId,
+        fullName,
+        giftName,
+        time: new Date().toLocaleTimeString('vi-VN')
+      });
+      if (recentClaims.length > 6) recentClaims.pop();
+
+      document.getElementById('recentClaimSection').classList.remove('hidden');
+      document.getElementById('recentClaimList').innerHTML = recentClaims.map((c) => `
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div><b class="font-mono text-amber-400 mr-1.5">${esc(c.empId)}</b> <b>${esc(c.fullName)}</b> — <span class="text-emerald-400 font-bold">${esc(c.giftName)}</span></div>
+          <span class="font-mono text-slate-400">${esc(c.time)}</span>
+        </div>
+      `).join('');
+
+      toast(data.message || `Đã xác nhận phát quà cho ${fullName}!`, 'success');
+      await search();
+      const inp = document.getElementById('qInput');
+      inp.focus();
+      inp.select();
+    };
+
+    document.getElementById('btnSearch').addEventListener('click', search);
+    document.getElementById('qInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') search();
+      if (e.key === 'Escape') clearSearch();
+    });
+  </script>
+</body>
+</html>

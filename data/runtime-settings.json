@@ -1,0 +1,148 @@
+{
+  "kkGiftMode": "PER_PERSON",
+  "blockKKFromBig": false,
+  "keepLastYearKKRatio": 0.3,
+  "randomSeed": "TET-2027-OFFICIAL",
+  "poolFrozen": false,
+  "poolSnapshotHash": null,
+  "splitKKByShift": true,
+  "kkGiftCaps": [
+    {
+      "name": "Thùng mỳ Hảo Hảo",
+      "cap": 450
+    },
+    {
+      "name": "Gạo tẻ 5kg",
+      "cap": 560
+    }
+  ],
+  "majorTargets": {
+    "PRO_A": {
+      "1": 2,
+      "2": 3,
+      "3": 5
+    },
+    "PRO_B": {
+      "1": 2,
+      "2": 3,
+      "3": 5
+    },
+    "CCD_IDL": {
+      "1": 1,
+      "2": 2,
+      "3": 3
+    },
+    "NE": {
+      "1": 1,
+      "2": 2,
+      "3": 3
+    }
+  },
+  "kkTargetsByManager": {
+    "PRO_B": {
+      "Mến": 122,
+      "Loan": 111,
+      "Bách": 115,
+      "Lan": 112
+    },
+    "PRO_A": {
+      "Khởi": 82,
+      "Trang": 96,
+      "Hoàng Loan": 70,
+      "Bình": 74,
+      "Vũ Nga": 87
+    }
+  },
+  "kkTargetCCD": 140,
+  "media": {
+    "company_logo": "/uploads/media/company_logo_1797908293235_9ba7.png",
+    "prize_1": "/images/defaults/prize-1-daicat.png",
+    "prize_2": "/images/defaults/prize-2-phuc.png",
+    "prize_3": "/images/defaults/prize-3-loc.png",
+    "prize_4_group": "/images/defaults/prize-4-tho.png",
+    "gift_noodle": "/images/defaults/gift-noodle.png",
+    "gift_rice": "/images/defaults/gift-rice.png",
+    "mascot": "/uploads/media/mascot_1797838662959.png",
+    "decor_top_left": "/images/decor/corner-blossom-left.svg",
+    "decor_top_right": "/images/decor/corner-blossom-right.svg",
+    "decor_bottom_left": "/images/stage/imperial-cloud.svg",
+    "decor_bottom_right": "/images/stage/imperial-cloud.svg",
+    "banner_cloud": "/images/stage/imperial-cloud.svg",
+    "wheel_halo": "/images/stage/dong-son-halo.svg",
+    "title_banner": "/uploads/media/title_banner_1797907742007_c6e8.png",
+    "stage_bg": "/images/stage/tet-gala-bg.jpg"
+  },
+  "mediaConfig": {
+    "prize_2": {
+      "visible": true,
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "opacity": 1
+    },
+    "stage_bg": {
+      "visible": true,
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "opacity": 1
+    },
+    "decor_top_left": {
+      "visible": true,
+      "scale": 1,
+      "offsetX": 1.54,
+      "offsetY": 1.37,
+      "opacity": 1
+    },
+    "decor_top_right": {
+      "visible": true,
+      "scale": 1,
+      "offsetX": -1.53,
+      "offsetY": 1.47,
+      "opacity": 1
+    },
+    "title_banner": {
+      "visible": true,
+      "scale": 1,
+      "offsetX": -0.26,
+      "offsetY": -1.11,
+      "opacity": 1
+    },
+    "prize_4_group": {
+      "visible": true,
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "opacity": 1
+    },
+    "wheel_halo": {
+      "visible": true,
+      "scale": 1,
+      "offsetX": -0.9,
+      "offsetY": 1.06,
+      "opacity": 1
+    }
+  },
+  "customStickers": [],
+  "stageUi": {
+    "bannerMode": "image",
+    "titleTop": "Xuân rộn ràng",
+    "titleMain": "LỘC NGẬP TRÀN",
+    "titleSub": "Bốc thăm may mắn",
+    "autoAdvanceMajor": true,
+    "autoAdvanceDelaySec": 5,
+    "majorSpinMs": 6000,
+    "kkSpinMs": 4200,
+    "kkChestRevealDelayMs": 700,
+    "enableFireworks": true,
+    "enablePetals": true,
+    "enableSound": true,
+    "enableFloatingDecor": true,
+    "wheelShowPrizeIcons": false,
+    "mascotFrame": "none",
+    "kkLayout": "cards_2x5",
+    "kkShowGiftThumb": true,
+    "showStageSessionBadge": false,
+    "mcNotes": "• Ngày 19/01 (Xưởng): Quay Khuyến khích THỌ theo từng Quản đốc & Ca C1/C2 (10 người/lượt, random từng người Mỳ/Gạo).\n• Ngày 20/01 (Nhà hàng - NE): Chỉ quay 6 giải lớn (Ba -> Nhì -> Nhất), hệ thống tự động lên hạng giải.\n• Ngày 21/01 (Canteen): Quay Giải Ba (LỘC) -> tự động lên Nhì (PHÚC) -> lên Nhất (ĐẠI CÁT) cho PRO_A, PRO_B (2 ca) và CCD_IDL."
+  }
+}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 105">
+  <defs>
+    <linearGradient id="ingotBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffef2"/>
+      <stop offset="28%" stop-color="#fde047"/>
+      <stop offset="62%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <radialGradient id="ingotTop" cx="45%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </radialGradient>
+    <linearGradient id="ingotRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <!-- Drop shadow -->
+  <ellipse cx="70" cy="91" rx="48" ry="9" fill="#450a0a" opacity="0.45"/>
+  <!-- Center golden dome -->
+  <ellipse cx="70" cy="40" rx="31" ry="22" fill="url(#ingotTop)" stroke="#92400e" stroke-width="2.2"/>
+  <path d="M52 34 A20 14 0 0 1 86 32" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sycee boat wings -->
+  <path d="M10 38 C28 60, 112 60, 130 38 C134 33, 136 40, 132 50 L116 78 C98 92, 42 92, 24 78 L8 50 C4 40, 6 33, 10 38 Z"
+        fill="url(#ingotBody)" stroke="#92400e" stroke-width="2.6"/>
+  <!-- Upper boat lip -->
+  <path d="M12 40 C32 60, 108 60, 128 40" fill="none" stroke="url(#ingotRim)" stroke-width="4" stroke-linecap="round"/>
+  <!-- Front auspicious emblem -->
+  <circle cx="70" cy="70" r="10" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
+  <polygon points="70,63 72,68 77,68 73,71 74,76 70,73 66,76 67,71 63,68 68,68" fill="#fef08a"/>
+  <!-- Sparkle -->
+  <path d="M114 14 L117 22 L125 25 L117 28 L114 36 L111 28 L103 25 L111 22 Z" fill="#fffef5"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+  <ellipse cx="120" cy="182" rx="90" ry="12" fill="rgba(0,0,0,0.28)"/>
+  <polygon points="34,62 120,30 206,62 120,94" fill="#fde047" stroke="#b45309" stroke-width="3"/>
+  <polygon points="34,62 120,94 120,174 34,142" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+  <polygon points="206,62 120,94 120,174 206,142" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
+  <ellipse cx="163" cy="118" rx="30" ry="18" fill="#fef08a"/>
+  <text x="163" y="123" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="13" fill="#dc2626">HẢO HẢO</text>
+  <text x="77" y="124" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="14" fill="#7c2d12">MỲ TÔM</text>
+</svg>

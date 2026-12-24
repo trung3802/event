@@ -1,0 +1,13 @@
+{
+  "watch": [
+    "server.js",
+    "src"
+  ],
+  "ext": "js,cjs,mjs",
+  "ignore": [
+    "data/**",
+    "public/**",
+    "views/**",
+    "scripts/**"
+  ]
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="coinFace" cx="32%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#fffef5"/>
+      <stop offset="28%" stop-color="#fef08a"/>
+      <stop offset="65%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </radialGradient>
+    <linearGradient id="coinRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="45%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="coinInner" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <!-- 3D Thickness base -->
+  <circle cx="60" cy="64" r="50" fill="#78350f" opacity="0.75"/>
+  <!-- Outer metallic rim -->
+  <circle cx="60" cy="59" r="50" fill="url(#coinFace)" stroke="url(#coinRim)" stroke-width="4"/>
+  <!-- Recessed inner field -->
+  <circle cx="60" cy="59" r="40" fill="url(#coinInner)" opacity="0.45"/>
+  <circle cx="60" cy="59" r="40" fill="none" stroke="#fffbeb" stroke-width="1.8" opacity="0.8"/>
+  <circle cx="60" cy="59" r="35" fill="none" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <!-- 4 Auspicious blossoms around center square -->
+  <circle cx="60" cy="29" r="3.5" fill="#fffbeb"/>
+  <circle cx="60" cy="89" r="3.5" fill="#fffbeb"/>
+  <circle cx="30" cy="59" r="3.5" fill="#fffbeb"/>
+  <circle cx="90" cy="59" r="3.5" fill="#fffbeb"/>
+  <!-- Traditional square center hole with raised golden bezel -->
+  <rect x="43" y="42" width="34" height="34" rx="5" fill="#991b1b" stroke="#fef08a" stroke-width="3.5"/>
+  <rect x="47" y="46" width="26" height="26" rx="3" fill="#5c0606" stroke="#b45309" stroke-width="1.5"/>
+  <!-- Specular highlight -->
+  <path d="M24 38 A42 42 0 0 1 78 21" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.75"/>
+</svg>

@@ -1,0 +1,188 @@
+<%- include('../partials/admin-header', { title: 'Quản Lý Phiên Quay & Target — Lucky Draw Tết', activePage: 'sessions' }) %>
+
+<main class="max-w-[1540px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- ==================== HERO HEADER ==================== -->
+  <section class="page-hero flex flex-wrap items-center justify-between gap-4">
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-300 text-[11px] font-extrabold uppercase tracking-wider">
+        <span>🎯 QUẢN TRỊ PHIÊN QUAY & TARGET</span>
+        <span>•</span>
+        <span>CẤU HÌNH LUẬT GIẢI LỚN</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Điều Chỉnh Hạn Mức Target, Batch Quay & Khóa Phiên</h1>
+      <p class="text-xs sm:text-sm text-slate-400">
+        Tinh chỉnh chỉ tiêu giải thưởng cho từng Quản đốc / Ca C1-C2 hoặc khóa an toàn các phiên chưa tới giờ quay.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+      <label class="flex items-center gap-2.5 glass-card px-4 py-2.5 rounded-xl cursor-pointer">
+        <input type="checkbox" id="chkBlockKKFromBig" class="accent-amber-400 w-4 h-4" <%= settings.blockKKFromBig ? 'checked' : '' %> />
+        <span>Loại luôn người trúng KK năm ngoái (mã 4) khỏi Giải 1, 2, 3</span>
+      </label>
+      <button id="btnSaveSettings" type="button" class="px-5 py-2.5 rounded-xl tri-btn font-extrabold shadow-lg">
+        💾 Lưu Luật Giải Lớn
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 4 KPI TÓM TẮT THEO BỘ LỌC ==================== -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="kpi-card">
+      <div class="text-[11px] font-extrabold uppercase text-slate-400">Số Phiên Đang Hiển Thị</div>
+      <div class="text-2xl font-black mt-1" id="sumSessionsCnt">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="text-[11px] font-extrabold uppercase text-slate-400">Tổng Chỉ Tiêu (Target)</div>
+      <div class="text-2xl font-black text-amber-400 mt-1" id="sumTargetCnt">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="text-[11px] font-extrabold uppercase text-slate-400">Đã Quay Thành Công</div>
+      <div class="text-2xl font-black text-emerald-400 mt-1" id="sumDrawnCnt">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="text-[11px] font-extrabold uppercase text-slate-400">Số Suất Còn Lại</div>
+      <div class="text-2xl font-black text-sky-400 mt-1" id="sumRemCnt">0</div>
+    </div>
+  </section>
+
+  <!-- ==================== BỘ LỌC & BẢNG PHIÊN ==================== -->
+  <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+    <div class="flex flex-wrap gap-3 items-center text-xs font-bold">
+      <input id="fKeyword" type="text" placeholder="🔍 Tìm nhanh Mã phiên / Quản đốc / Tên giải..." class="ui-input text-xs w-64" />
+      <select id="fDate" class="ui-input text-xs">
+        <option value="">Tất cả ngày sự kiện</option>
+        <option value="2027-01-19">19/01 — Xưởng (Giải KK THỌ)</option>
+        <option value="2027-01-20">20/01 — Nhà hàng (NE 1-2-3)</option>
+        <option value="2027-01-21">21/01 — Canteen (Giải 1-2-3)</option>
+      </select>
+      <select id="fGroup" class="ui-input text-xs">
+        <option value="">Tất cả nhóm</option>
+        <option value="PRO_A">PRO_A</option>
+        <option value="PRO_B">PRO_B</option>
+        <option value="CCD_IDL">CCD_IDL</option>
+        <option value="NE">NE</option>
+      </select>
+      <span class="ml-auto font-bold text-slate-400" id="sessionSumInfo"></span>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-slate-500/15">
+      <table class="modern-table text-xs">
+        <thead>
+          <tr>
+            <th class="text-left">Mã phiên</th>
+            <th class="text-left">Ngày</th>
+            <th class="text-left">Nhóm</th>
+            <th class="text-left">Quản đốc</th>
+            <th class="text-center">Ca</th>
+            <th class="text-left">Hạng giải</th>
+            <th class="text-center">Target</th>
+            <th class="text-center">Đã quay</th>
+            <th class="text-center">Mỗi lượt (Batch)</th>
+            <th class="text-center">Trạng thái</th>
+            <th class="text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="sessionsBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+  let sessions = [];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const toast = (msg, type = 'success') => (window.notify ? window.notify(msg, type) : alert(msg));
+
+  async function loadSessions() {
+    const res = await fetch('/api/sessions');
+    const data = await res.json();
+    sessions = data.sessions || [];
+    render();
+  }
+
+  function render() {
+    const d = document.getElementById('fDate').value;
+    const g = document.getElementById('fGroup').value;
+    const kw = document.getElementById('fKeyword').value.trim().toLowerCase();
+
+    const filtered = sessions.filter((s) => {
+      if (d && s.event_date.slice(0, 10) !== d) return false;
+      if (g && s.group_code !== g) return false;
+      if (kw) {
+        const hay = `${s.session_code} ${s.manager_name || ''} ${s.prize_name || ''} ${s.group_code}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    const totalTarget = filtered.reduce((sum, x) => sum + Number(x.target_qty), 0);
+    const totalDrawn = filtered.reduce((sum, x) => sum + Number(x.drawn_qty), 0);
+    const totalRem = Math.max(0, totalTarget - totalDrawn);
+
+    document.getElementById('sumSessionsCnt').textContent = filtered.length;
+    document.getElementById('sumTargetCnt').textContent = totalTarget.toLocaleString();
+    document.getElementById('sumDrawnCnt').textContent = totalDrawn.toLocaleString();
+    document.getElementById('sumRemCnt').textContent = totalRem.toLocaleString();
+    document.getElementById('sessionSumInfo').textContent = `Tiến độ nhóm đang lọc: ${totalDrawn} / ${totalTarget} giải`;
+
+    document.getElementById('sessionsBody').innerHTML = filtered.map((s) => `
+      <tr>
+        <td class="font-mono font-bold text-sky-400">${esc(s.session_code)}</td>
+        <td class="font-mono text-slate-400">${esc(s.event_date.slice(0, 10))}</td>
+        <td class="font-black text-amber-300">${esc(s.group_code)}</td>
+        <td class="font-semibold">${esc(s.manager_name || '—')}</td>
+        <td class="text-center"><span class="px-2.5 py-0.5 rounded-lg bg-slate-500/15 border border-slate-500/25 font-bold">${esc(s.shift_bucket)}</span></td>
+        <td class="font-bold">${esc(s.prize_name)}</td>
+        <td class="text-center">
+          <input id="t-${s.id}" type="number" min="${s.drawn_qty}" value="${s.target_qty}" class="ui-input w-20 text-center py-1 px-2 font-black text-amber-300" />
+        </td>
+        <td class="text-center font-black text-emerald-400">${s.drawn_qty}</td>
+        <td class="text-center">
+          <input id="b-${s.id}" type="number" min="1" max="20" value="${s.batch_size}" class="ui-input w-16 text-center py-1 px-2 font-bold" />
+        </td>
+        <td class="text-center">
+          <select id="st-${s.id}" class="ui-input py-1 px-2 text-[11px] font-extrabold">
+            ${['PENDING','IN_PROGRESS','COMPLETED','LOCKED'].map((st) => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </td>
+        <td class="text-right">
+          <button type="button" onclick="saveSession(${s.id})" class="px-3.5 py-1.5 rounded-xl tri-btn font-extrabold text-xs">Lưu</button>
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="11" class="py-10 text-center text-slate-400">Không có phiên quay nào khớp bộ lọc.</td></tr>';
+  }
+
+  window.saveSession = async (id) => {
+    const res = await fetch(`/api/admin/sessions/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        target_qty: Number(document.getElementById(`t-${id}`).value),
+        batch_size: Number(document.getElementById(`b-${id}`).value),
+        status: document.getElementById(`st-${id}`).value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.message, 'error');
+    toast(data.message, 'success');
+    loadSessions();
+  };
+
+  document.getElementById('btnSaveSettings').addEventListener('click', async () => {
+    const res = await fetch('/api/admin/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ blockKKFromBig: document.getElementById('chkBlockKKFromBig').checked })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.message, 'error');
+    toast(data.message, 'success');
+  });
+
+  ['fDate', 'fGroup'].forEach((id) => document.getElementById(id).addEventListener('change', render));
+  document.getElementById('fKeyword').addEventListener('input', render);
+  loadSessions();
+</script>
+</body>
+</html>

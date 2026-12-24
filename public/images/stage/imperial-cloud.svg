@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 96">
+  <defs>
+    <linearGradient id="cloudGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffef0"/>
+      <stop offset="30%" stop-color="#fde047"/>
+      <stop offset="68%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="cloudRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+  </defs>
+  <!-- Flowing 3D Imperial Ruyi Auspicious Cloud -->
+  <path d="M12,72 C4,72 2,58 12,52 C10,36 28,26 44,34 C52,14 84,10 102,28 C118,16 146,22 152,40 C170,36 188,48 184,64 C198,64 212,72 214,82 L26,82 C16,82 12,78 12,72 Z"
+        fill="url(#cloudGold)" stroke="url(#cloudRim)" stroke-width="2.5"/>
+  <!-- Inner spiral cloud scrolls -->
+  <path d="M36,64 C28,64 26,52 36,48 C44,44 54,52 48,60" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M78,56 C66,56 64,38 78,34 C92,30 102,44 92,54" fill="none" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M128,62 C118,62 118,48 130,46 C140,44 146,54 138,60" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M48,34 C60,20 86,20 96,32" fill="none" stroke="#fffef5" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+</svg>

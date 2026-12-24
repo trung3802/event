@@ -1,0 +1,1711 @@
+<%- include('../partials/admin-header', { title: 'Media & Tết Studio — Quản Trị Hình Ảnh Sân Khấu LED' ,
+  activePage: 'media' }) %>
+
+  <main class="max-w-[1540px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- ==================== HERO BANNER ==================== -->
+    <section class="page-hero flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+          <span>🎨 TET GALA MEDIA STUDIO</span>
+          <span>•</span>
+          <span>ĐỒNG BỘ REALTIME LÊN MÀN LED</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Quản Trị Hình Ảnh Vật Phẩm, Nền Sân Khấu & Sticker
+          Trang Trí Tết</h1>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-3xl">
+          Hỗ trợ <b>Kéo thả trực tiếp (Drag & Drop)</b>, <b>Dán ảnh vừa chụp/copy (<kbd
+              class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">Ctrl+V</kbd>)</b>, tải nhiều ảnh vào
+          <b>Kho thư viện</b>, và <b>thêm không giới hạn Sticker/Logo trang trí phụ</b> lên màn hình LED.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
+        <button type="button"
+          onclick="switchStudioTab('stickers'); document.getElementById('stickerCreatorCard')?.scrollIntoView({behavior:'smooth'})"
+          class="px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-300 hover:bg-amber-500/25 transition flex items-center gap-1.5">
+          <span>➕</span>
+          <span>Thêm Ảnh Phụ Lên LED</span>
+        </button>
+        <button type="button" onclick="switchStudioTab('library')"
+          class="royal-outline-btn px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+          <span>🗂️</span>
+          <span>Kho Ảnh (<span id="heroLibCount">0</span>)</span>
+        </button>
+        <a href="/draw?screen=LED_1&edit=1" target="_blank"
+          class="px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/30 transition flex items-center gap-1.5"
+          title="Mở màn hình LED ở chế độ Thiết kế để dùng chuột kéo thả, phóng to thu nhỏ & thả ảnh trực tiếp trên sân khấu">
+          <span>🛠️</span>
+          <span>Kéo Thả Trực Tiếp Trên LED ↗</span>
+        </a>
+        <a href="/draw?screen=LED_1" target="_blank"
+          class="px-5 py-2.5 rounded-xl tri-btn shadow-lg flex items-center gap-1.5">
+          <span>🎡</span>
+          <span>Mở Sân Khấu LED ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== BLOCK 1: CẤU HÌNH KHÔNG KHÍ TẾT + MÔ PHỎNG SÂN KHẤU LIVE ==================== -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <!-- Cột trái (7/12): Cấu hình Tiêu đề & Hiệu ứng -->
+      <div class="xl:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-500/20 pb-3.5">
+          <div>
+            <h2 class="font-black text-base text-amber-400 flex items-center gap-2">
+              <span>🏮</span>
+              <span>Biển Hiệu Sân Khấu & Hiệu Ứng Trình Chiếu</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Chỉnh sửa tiêu đề & bật/tắt hiệu ứng động — xem mô phỏng tức thì ở
+              khung bên phải</p>
+          </div>
+          <button id="btnSaveUi" type="button" class="px-5 py-2.5 rounded-xl tri-btn text-xs font-extrabold shadow">
+            💾 Lưu & Đồng bộ LED
+          </button>
+        </div>
+
+        <!-- CHẾ ĐỘ BIỂN HIỆU CHÍNH: 2 OPTION (KHUNG CHỮ MẶC ĐỊNH HOẶC DÙNG ẢNH BANNER) -->
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black text-amber-300 uppercase tracking-wider">🏷️ Kiểu Hiển Thị Biển Hiệu "Xuân
+              Rộn Ràng — Lộc Ngập Tràn"</span>
+            <input type="hidden" id="bannerModeInput"
+              value="<%= settings.stageUi.bannerMode === 'image' ? 'image' : 'default' %>" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-extrabold">
+            <button type="button" id="btnBannerModeDefault" onclick="setBannerMode('default')"
+              class="px-3.5 py-2.5 rounded-xl border-2 text-left transition flex items-center gap-2.5 <%= settings.stageUi.bannerMode !== 'image' ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-500/30 bg-slate-500/5 text-slate-400 hover:border-amber-400/40' %>">
+              <span class="text-lg">✨</span>
+              <div>
+                <div>Option 1: Dùng Khung Chữ Mặc Định</div>
+                <div class="text-[10px] font-semibold opacity-80">Hoành phi Hoàng Kim 3D có mào sen & dải lụa</div>
+              </div>
+            </button>
+            <button type="button" id="btnBannerModeImage" onclick="setBannerMode('image')"
+              class="px-3.5 py-2.5 rounded-xl border-2 text-left transition flex items-center gap-2.5 <%= settings.stageUi.bannerMode === 'image' ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-500/30 bg-slate-500/5 text-slate-400 hover:border-amber-400/40' %>">
+              <span class="text-lg">🖼️</span>
+              <div>
+                <div>Option 2: Dùng Ảnh Banner Riêng</div>
+                <div class="text-[10px] font-semibold opacity-80">Tải ảnh PNG/SVG/GIF chữ thiết kế từ Photoshop/Canva
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Khung chỉnh nhanh ảnh Banner khi chọn Option 2 -->
+          <div id="bannerImageQuickBox"
+            class="<%= settings.stageUi.bannerMode === 'image' ? '' : 'hidden' %> pt-2 border-t border-amber-400/20 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div
+                class="w-28 h-12 rounded-lg stage-preview-well border border-amber-400/40 flex items-center justify-center p-1 overflow-hidden shrink-0">
+                <img id="quickTitleBannerPreview" src="<%= settings.media.title_banner || '' %>" alt=""
+                  class="<%= settings.media.title_banner ? '' : 'hidden' %> max-h-full max-w-full object-contain" />
+                <span id="quickTitleBannerEmpty"
+                  class="<%= settings.media.title_banner ? 'hidden' : '' %> text-[10px] text-amber-200/70">Chưa có
+                  ảnh</span>
+              </div>
+              <div class="text-[11px] text-slate-300">
+                <div class="font-bold">Ảnh Biển Hiệu Chính (<code class="text-amber-300">title_banner</code>)</div>
+                <div class="text-slate-400">Nên dùng ảnh PNG tách nền ngang (tỷ lệ ~3:1) để hiển thị đẹp nhất trên LED
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl tri-btn">
+                ⬆ Tải ảnh Banner
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" class="hidden"
+                  onchange="uploadSlotFile('title_banner', this.files[0])" />
+              </label>
+              <button type="button"
+                onclick="openLibraryPicker({ mode: 'slot', slot: 'title_banner', title: 'Ảnh Biển Hiệu Chính' })"
+                class="px-3 py-1.5 rounded-xl royal-outline-btn">
+                🗂️ Chọn Kho
+              </button>
+              <button type="button"
+                onclick="clearSlotEmpty('title_banner', 'Ảnh Biển Hiệu Chính')"
+                class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-500/25 transition"
+                title="Để trống biển hiệu (phù hợp khi ảnh nền 16:9 đã thiết kế sẵn chữ tiêu đề)">
+                🚫 Để trống
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="bannerTextFieldsWrap"
+          class="grid grid-cols-1 md:grid-cols-3 gap-3.5 <%= settings.stageUi.bannerMode === 'image' ? 'opacity-60' : '' %>">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1.5">Dòng chữ thư pháp trên</label>
+            <input id="titleTop" type="text" value="<%= settings.stageUi.titleTop %>"
+              class="ui-input w-full text-sm font-semibold" oninput="syncLiveMiniPreview()" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1.5">Tiêu đề chính đại lễ</label>
+            <input id="titleMain" type="text" value="<%= settings.stageUi.titleMain %>"
+              class="ui-input w-full text-sm font-black uppercase text-amber-400" oninput="syncLiveMiniPreview()" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1.5">Dòng phụ (Dải lụa đỏ)</label>
+            <input id="titleSub" type="text" value="<%= settings.stageUi.titleSub %>"
+              class="ui-input w-full text-sm font-semibold" oninput="syncLiveMiniPreview()" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+          <div class="p-4 rounded-xl bg-slate-500/10 border border-slate-500/20 space-y-2.5">
+            <div class="font-extrabold text-amber-300 flex items-center gap-1.5">🎡 Vòng Quay & Báu Vật Bay</div>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkWheelIcons" type="checkbox" class="accent-amber-400 w-4 h-4"
+                <%=settings.stageUi.wheelShowPrizeIcons===true ? 'checked' : '' %> />
+              <span>Hiện kèm ảnh vật phẩm trên múi vòng quay (tắt = chỉ hiện chữ & vân uốn lượn)</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkFloatingDecor" type="checkbox" class="accent-amber-400 w-4 h-4"
+                <%=settings.stageUi.enableFloatingDecor !==false ? 'checked' : '' %> />
+              <span>🪙 Hiện xu vàng, lì xì & thỏi vàng 3D bay quanh vòng quay</span>
+            </label>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-500/10 border border-slate-500/20 space-y-2.5">
+            <div class="font-extrabold text-rose-400 flex items-center gap-1.5">🎆 Pháo Hoa, Hoa Rơi & Âm Thanh</div>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkFireworks" type="checkbox" class="accent-rose-500 w-4 h-4"
+                <%=settings.stageUi.enableFireworks ? 'checked' : '' %> />
+              <span>Pháo hoa & mưa kim tuyến vàng 60FPS</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkPetals" type="checkbox" class="accent-rose-500 w-4 h-4" <%=settings.stageUi.enablePetals
+                ? 'checked' : '' %> />
+              <span>🌸 Hoa mai, hoa đào 5 cánh & xu vàng rơi</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkSound" type="checkbox" class="accent-rose-500 w-4 h-4" <%=settings.stageUi.enableSound
+                ? 'checked' : '' %> />
+              <span>🔊 Âm thanh cạch vòng quay, trống dồn & nổ hòm lộc</span>
+            </label>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-500/10 border border-slate-500/20 space-y-2.5">
+            <div class="font-extrabold text-sky-400 flex items-center gap-1.5">🐐 Khung Linh Vật & Tự Động Lên Giải
+            </div>
+            <select id="mascotFrame" class="ui-input w-full py-1.5 text-xs font-bold" onchange="syncLiveMiniPreview()">
+              <option value="none" <%=settings.stageUi.mascotFrame !=='gold_circle' ? 'selected' : '' %>>Không khung
+                (cho ảnh PNG/SVG/GIF đã tách nền)</option>
+              <option value="gold_circle" <%=settings.stageUi.mascotFrame==='gold_circle' ? 'selected' : '' %>>Huy
+                chương tròn viền vàng (cho ảnh nền vuông)</option>
+            </select>
+            <label class="flex items-center gap-2.5 cursor-pointer pt-0.5">
+              <input id="chkAutoAdvance" type="checkbox" class="accent-sky-400 w-4 h-4"
+                <%=settings.stageUi.autoAdvanceMajor ? 'checked' : '' %> />
+              <span>Tự động lên giải: Giải LỘC → Giải PHÚC → Giải ĐẠI CÁT</span>
+            </label>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-500/10 border border-slate-500/20 space-y-2.5">
+            <div class="font-extrabold text-emerald-400 flex items-center gap-1.5">🎁 Hòm Lộc Giải THỌ</div>
+            <select id="kkLayout" class="ui-input w-full py-1.5 text-xs font-bold">
+              <option value="cards_2x5" <%=settings.stageUi.kkLayout==='cards_2x5' ? 'selected' : '' %>>Lưới 10 Hòm Lộc
+                Hoàng Kim (2 × 5)</option>
+              <option value="scroll_2col" <%=settings.stageUi.kkLayout==='scroll_2col' ? 'selected' : '' %>>Bảng Vàng 2
+                cột (1–5 / 6–10)</option>
+            </select>
+            <label class="flex items-center gap-2.5 cursor-pointer pt-0.5">
+              <input id="chkKkThumb" type="checkbox" class="accent-emerald-400 w-4 h-4"
+                <%=settings.stageUi.kkShowGiftThumb ? 'checked' : '' %> />
+              <span>Hiện ảnh/GIF Mỳ Hảo Hảo & Gạo 5kg cạnh từng người</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cột phải (5/12): Màn Hình Mô Phỏng Sân Khấu LED 16:9 Trực Tiếp -->
+      <div class="xl:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="pulse-dot"></span>
+            <h3 class="font-black text-sm uppercase tracking-wider text-amber-300">Mô Phỏng Bố Cục Màn Hình LED 16:9
+            </h3>
+          </div>
+          <button type="button" onclick="togglePreviewCheckerboard()" id="btnToggleChecker"
+            class="px-2.5 py-1 rounded-lg bg-slate-500/15 border border-slate-500/30 text-[11px] font-bold hover:bg-slate-500/25 transition">
+            🏁 Soi nền tách PNG
+          </button>
+        </div>
+
+        <!-- Mini 16:9 Stage Canvas Simulator -->
+        <div id="miniStageBox"
+          class="dark-stage-surface relative w-full aspect-video rounded-2xl overflow-hidden border-2 border-amber-400/60 shadow-2xl bg-[#680508] select-none">
+          <img id="miniBgImg" src="" alt="" class="absolute inset-0 w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/35 pointer-events-none"></div>
+
+          <!-- Corner Top Blossoms -->
+          <img id="miniTopLeft" src="" alt=""
+            class="absolute top-0 left-0 w-[23%] pointer-events-none drop-shadow-lg origin-top-left" />
+          <img id="miniTopRight" src="" alt=""
+            class="absolute top-0 right-0 w-[23%] pointer-events-none drop-shadow-lg origin-top-right" />
+
+          <!-- Corner Bottom Clouds -->
+          <img id="miniBottomLeft" src="" alt=""
+            class="absolute bottom-0 left-0 w-[18%] pointer-events-none opacity-90" />
+          <img id="miniBottomRight" src="" alt=""
+            class="absolute bottom-0 right-0 w-[18%] pointer-events-none opacity-90 -scale-x-100" />
+
+          <!-- Custom Stickers Behind -->
+          <div id="miniStickersBehind" class="absolute inset-0 pointer-events-none"></div>
+
+          <!-- Top-Docked Mini Logo Canopy -->
+          <div id="miniLogoDock"
+            class="absolute top-0 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-b-2xl bg-gradient-to-b from-white via-amber-50 to-amber-100 border border-t-0 border-amber-300 shadow-md flex items-center justify-center origin-top">
+            <img id="miniLogo" src="" alt="" class="h-3.5 max-w-[6.2rem] object-contain" />
+          </div>
+
+          <!-- Mini 3-Column Layout -->
+          <div class="relative z-10 w-full h-full px-3.5 pt-6 pb-2 grid grid-cols-12 gap-2 items-center">
+            <!-- Left Mini Cabinet (4 Giải) -->
+            <div class="col-span-3 h-[76%] rounded-lg bg-amber-100/95 border border-amber-400 p-1.5 flex flex-col justify-between shadow">
+              <div class="text-[6.5px] font-black text-center text-red-900 bg-amber-300 rounded py-0.5 tracking-wide">CƠ CẤU GIẢI</div>
+              <div class="space-y-1 my-auto">
+                <div class="h-4 rounded bg-red-700 border border-amber-300 flex items-center px-1 gap-1">
+                  <img id="miniP1" src="" alt="" class="w-3 h-3 object-contain bg-white rounded-sm shrink-0" />
+                  <span class="text-[5.5px] font-black text-amber-200 truncate">ĐẠI CÁT</span>
+                </div>
+                <div class="h-4 rounded bg-red-700 border border-amber-300 flex items-center px-1 gap-1">
+                  <img id="miniP2" src="" alt="" class="w-3 h-3 object-contain bg-white rounded-sm shrink-0" />
+                  <span class="text-[5.5px] font-black text-amber-200 truncate">PHÚC</span>
+                </div>
+                <div class="h-4 rounded bg-red-700 border border-amber-300 flex items-center px-1 gap-1">
+                  <img id="miniP3" src="" alt="" class="w-3 h-3 object-contain bg-white rounded-sm shrink-0" />
+                  <span class="text-[5.5px] font-black text-amber-200 truncate">LỘC</span>
+                </div>
+                <div class="h-4 rounded bg-orange-600 border border-amber-200 flex items-center px-1 gap-1">
+                  <img id="miniP4" src="" alt="" class="w-3 h-3 object-contain bg-white rounded-sm shrink-0" />
+                  <span class="text-[5.5px] font-black text-amber-100 truncate">THỌ</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Center Mini Wheel + Banner -->
+            <div class="col-span-6 flex flex-col items-center justify-center relative">
+              <img id="miniBannerCustomImg" src="" alt=""
+                class="hidden h-8 max-w-[92%] object-contain mb-1 drop-shadow-md" />
+              <div id="miniBannerDefaultBox"
+                class="px-3 py-1 rounded-lg bg-gradient-to-b from-amber-50 to-amber-200 border-2 border-amber-400 text-center shadow relative mb-1">
+                <img id="miniBannerCloudL" src="" alt="" class="absolute top-1/2 -left-3 -translate-y-1/2 -scale-x-100 w-4 object-contain pointer-events-none" />
+                <img id="miniBannerCloudR" src="" alt="" class="absolute top-1/2 -right-3 -translate-y-1/2 w-4 object-contain pointer-events-none" />
+                <div id="miniTitleTop" class="text-[6.5px] italic font-bold text-red-700 leading-none"></div>
+                <div id="miniTitleMain" class="text-[10px] font-black text-red-700 leading-tight"></div>
+                <div id="miniTitleSub"
+                  class="text-[5.5px] font-extrabold text-amber-100 bg-red-700 border border-amber-300 rounded-full px-2">
+                </div>
+              </div>
+              <div class="relative flex items-center justify-center">
+                <img id="miniHalo" src="" alt="" class="absolute w-28 h-28 object-contain opacity-80 animate-spin"
+                  style="animation-duration:45s" />
+                <div
+                  class="w-24 h-24 rounded-full border-4 border-amber-300 bg-gradient-to-br from-red-600 via-amber-300 to-red-800 shadow-xl flex items-center justify-center relative z-10">
+                  <div class="w-5 h-5 rounded-full bg-amber-300 border-2 border-white shadow"></div>
+                </div>
+                <img id="miniMascot" src="" alt=""
+                  class="absolute -right-7 bottom-0 w-9 h-10 object-contain z-20 drop-shadow" />
+              </div>
+              <div
+                class="-mt-1.5 z-20 px-3.5 py-0.5 rounded-md bg-gradient-to-b from-amber-200 to-amber-500 border border-amber-100 text-[6.5px] font-black text-red-900 shadow">
+                QUAY THƯỞNG
+              </div>
+            </div>
+
+            <!-- Right Mini Scroll (Bảng Vàng) -->
+            <div class="col-span-3 h-[76%] rounded-lg bg-amber-50/95 border border-amber-400 p-1.5 flex flex-col justify-between shadow">
+              <div class="text-[6.5px] font-black text-center text-red-900 border-b border-amber-400/60 pb-0.5">📜 BẢNG VÀNG</div>
+              <div class="space-y-1 my-auto">
+                <div class="h-3.5 rounded bg-white border border-amber-300/80 px-1 flex items-center justify-between">
+                  <span class="w-2 h-2 rounded-full bg-red-700 inline-block"></span>
+                  <span class="h-1 w-8 rounded bg-amber-300/80 inline-block"></span>
+                </div>
+                <div class="h-3.5 rounded bg-white border border-amber-300/80 px-1 flex items-center justify-between">
+                  <span class="w-2 h-2 rounded-full bg-red-700 inline-block"></span>
+                  <span class="h-1 w-8 rounded bg-amber-300/80 inline-block"></span>
+                </div>
+                <div class="h-3.5 rounded bg-white border border-amber-300/80 px-1 flex items-center justify-between">
+                  <span class="w-2 h-2 rounded-full bg-red-700 inline-block"></span>
+                  <span class="h-1 w-8 rounded bg-amber-300/80 inline-block"></span>
+                </div>
+                <div class="h-3.5 rounded bg-white border border-amber-300/80 px-1 flex items-center justify-between">
+                  <span class="w-2 h-2 rounded-full bg-red-700 inline-block"></span>
+                  <span class="h-1 w-8 rounded bg-amber-300/80 inline-block"></span>
+                </div>
+              </div>
+              <div class="h-1 rounded-full bg-red-800/80"></div>
+            </div>
+          </div>
+
+          <!-- Custom Stickers Front -->
+          <div id="miniStickersFront" class="absolute inset-0 pointer-events-none z-20"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>💡 Mẹo: Ấn <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">Ctrl + V</kbd> bất
+            kỳ lúc nào để dán nhanh ảnh từ Clipboard vào Kho ảnh!</span>
+          <span id="pasteStatusHint" class="text-emerald-400 font-bold"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== THANH CHUYỂN CHẾ ĐỘ MEDIA STUDIO (3 TABS LỚN) ==================== -->
+    <section class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-500/20 pb-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-studio-tab="slots" onclick="switchStudioTab('slots')"
+          class="studio-tab-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center gap-2 tri-btn">
+          <span>🎯</span>
+          <span>16 Vị Trí Ảnh Sân Khấu Chính</span>
+        </button>
+        <button type="button" data-studio-tab="stickers" onclick="switchStudioTab('stickers')"
+          class="studio-tab-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center gap-2 royal-outline-btn">
+          <span>✨</span>
+          <span>Thêm Ảnh / Sticker Phụ Tùy Ý (<span id="tabStickerCount">0</span>)</span>
+        </button>
+        <button type="button" data-studio-tab="library" onclick="switchStudioTab('library')"
+          class="studio-tab-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center gap-2 royal-outline-btn">
+          <span>🗂️</span>
+          <span>Kho Thư Viện Ảnh & Tải Hàng Loạt (<span id="tabLibraryCount">0</span>)</span>
+        </button>
+      </div>
+
+      <!-- Bộ lọc nhóm con cho Tab 16 Vị trí -->
+      <div id="slotFilterBar" class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+        <button type="button" data-slot-cat="all" onclick="filterSlots('all')"
+          class="slot-cat-btn px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40">Tất cả
+          (16)</button>
+        <button type="button" data-slot-cat="prizes" onclick="filterSlots('prizes')"
+          class="slot-cat-btn px-3 py-1.5 rounded-lg hover:bg-slate-500/15 text-slate-400">🏆 Vật phẩm giải thưởng
+          (6)</button>
+        <button type="button" data-slot-cat="stage" onclick="filterSlots('stage')"
+          class="slot-cat-btn px-3 py-1.5 rounded-lg hover:bg-slate-500/15 text-slate-400">🏮 Trang trí, Biển hiệu & Nền
+          LED (10)</button>
+        <button type="button" id="btnExpandAllAdjust" onclick="toggleAllAdjustPanels()"
+          class="px-3 py-1.5 rounded-lg royal-outline-btn flex items-center gap-1" title="Mở hoặc thu gọn thanh trượt căn chỉnh kích thước & vị trí của toàn bộ 16 thẻ">
+          <span>🎛️</span>
+          <span id="lblExpandAllAdjust">Mở căn chỉnh tất cả</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STUDIO TAB 1: 15 VỊ TRÍ ẢNH SÂN KHẤU CHÍNH ==================== -->
+    <section id="panelSlots" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="mediaGrid"></div>
+    </section>
+
+    <!-- ==================== STUDIO TAB 2: THÊM ẢNH / STICKER TRANG TRÍ BỔ SUNG TÙY Ý ==================== -->
+    <section id="panelStickers" class="hidden space-y-6">
+      <!-- Form Thêm Ảnh Mới Lên Màn Hình LED -->
+      <div id="stickerCreatorCard" class="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/35 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-500/20 pb-3">
+          <div>
+            <h2 class="font-black text-base sm:text-lg text-amber-300 flex items-center gap-2">
+              <span>✨</span>
+              <span>Thêm Ảnh / GIF / Logo Phụ Bất Kỳ Lên Màn Hình Sân Khấu LED</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Dùng để bổ sung Câu đối Tết, Bánh chưng - Dưa hấu, Logo đối tác, Pháo hoa GIF, Linh vật phụ... vào bất kỳ
+              vị trí nào trên màn chiếu!
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Khu chọn / kéo thả ảnh cho Sticker mới -->
+          <div class="lg:col-span-4 space-y-3">
+            <div id="newStickerDropzone"
+              class="relative h-48 rounded-2xl border-2 border-dashed border-amber-400/45 stage-preview-well flex flex-col items-center justify-center p-4 text-center cursor-pointer hover:border-amber-300 transition overflow-hidden"
+              onclick="document.getElementById('newStickerFile').click()">
+              <img id="newStickerPreviewImg" src="" alt=""
+                class="hidden max-h-full max-w-full object-contain drop-shadow-xl" />
+              <div id="newStickerPlaceholder" class="space-y-1.5">
+                <div class="text-3xl">📤</div>
+                <div class="text-xs font-extrabold text-amber-200">Kéo thả ảnh PNG/GIF vào đây hoặc Bấm để chọn tệp
+                </div>
+                <div class="text-[11px] text-amber-100/70">Hỗ trợ PNG tách nền, GIF động, SVG, WEBP, JPG</div>
+              </div>
+              <input id="newStickerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                class="hidden" onchange="onNewStickerFileChange(this)" />
+            </div>
+
+            <div class="flex gap-2 text-xs font-bold">
+              <button type="button" onclick="openLibraryPicker({ mode: 'newSticker' })"
+                class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 hover:bg-amber-500/25 transition">
+                🗂️ Chọn từ Kho ảnh
+              </button>
+              <button type="button" onclick="promptNewStickerUrl()" class="py-2 px-3 rounded-xl royal-outline-btn">
+                🔗 Dán URL
+              </button>
+              <button type="button" onclick="clearNewStickerSource()"
+                class="py-2 px-3 rounded-xl royal-outline-btn text-rose-400">
+                ✕
+              </button>
+            </div>
+            <input id="newStickerChosenUrl" type="hidden" value="" />
+          </div>
+
+          <!-- Cấu hình vị trí, kích thước, hiệu ứng -->
+          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1.5">Tên gọi / Ghi chú ảnh trang trí</label>
+              <input id="newStickerLabel" type="text" placeholder="VD: Câu đối đỏ bên trái, Bánh chưng Tết, Logo phụ..."
+                class="ui-input w-full text-sm font-semibold" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-300 mb-1.5">Vị trí đặt trên màn hình LED</label>
+              <select id="newStickerPos" class="ui-input w-full text-sm font-bold" onchange="toggleNewStickerXY()">
+                <option value="bottom_left">↙ Góc dưới bên trái sân khấu</option>
+                <option value="bottom_right">↘ Góc dưới bên phải sân khấu</option>
+                <option value="wheel_left">⬅ Cạnh trái vòng quay</option>
+                <option value="wheel_right">➡ Cạnh phải vòng quay</option>
+                <option value="top_left">↖ Góc trên bên trái</option>
+                <option value="top_right">↗ Góc trên bên phải</option>
+                <option value="banner_top">⬆ Phía trên biển hiệu trung tâm</option>
+                <option value="custom_xy">🎯 Tọa độ tự do (Chỉnh % Ngang X / Dọc Y)</option>
+              </select>
+            </div>
+
+            <div id="newStickerXYWrap"
+              class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+              <div>
+                <div class="flex justify-between font-bold mb-1">
+                  <span>Tọa độ Ngang (X):</span>
+                  <span class="font-mono text-amber-300"><span id="lblNewStkX">15</span>%</span>
+                </div>
+                <input id="newStickerX" type="range" min="0" max="100" value="15" class="w-full accent-amber-400"
+                  oninput="document.getElementById('lblNewStkX').textContent=this.value" />
+              </div>
+              <div>
+                <div class="flex justify-between font-bold mb-1">
+                  <span>Tọa độ Dọc (Y):</span>
+                  <span class="font-mono text-amber-300"><span id="lblNewStkY">78</span>%</span>
+                </div>
+                <input id="newStickerY" type="range" min="0" max="100" value="78" class="w-full accent-amber-400"
+                  oninput="document.getElementById('lblNewStkY').textContent=this.value" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold text-slate-300 mb-1.5">
+                <span>Kích thước trên màn LED</span>
+                <span class="font-mono text-amber-400"><span id="lblNewStkSize">11</span> rem</span>
+              </div>
+              <input id="newStickerSize" type="range" min="3" max="32" step="0.5" value="11"
+                class="w-full accent-amber-400"
+                oninput="document.getElementById('lblNewStkSize').textContent=this.value" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-300 mb-1.5">Hiệu ứng chuyển động</label>
+              <select id="newStickerAnim" class="ui-input w-full font-bold">
+                <option value="float">☁️ Bay lơ lửng nhẹ (Floating)</option>
+                <option value="sway">🎐 Đung đưa như đèn lồng (Sway)</option>
+                <option value="pulse">✨ Nhấp nháy hào quang (Pulse)</option>
+                <option value="spin">❂ Xoay tròn chậm (Slow Spin)</option>
+                <option value="none">📌 Đứng yên cố định</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-300 mb-1.5">Lớp hiển thị (Layer)</label>
+              <select id="newStickerLayer" class="ui-input w-full font-bold">
+                <option value="front">🌟 Nổi phía trước sân khấu</option>
+                <option value="behind">🌌 Nằm làm nền phía sau bảng giải</option>
+              </select>
+            </div>
+
+            <div class="flex items-end">
+              <button id="btnCreateSticker" type="button" onclick="createCustomSticker()"
+                class="w-full py-3 px-5 rounded-xl tri-btn font-black text-sm shadow-lg flex items-center justify-center gap-2">
+                <span>🚀</span>
+                <span>Đưa Ảnh Lên Sân Khấu LED Ngay</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách các Sticker đang có trên sân khấu -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-black text-base">🎭 Danh Sách Ảnh Trang Trí Bổ Sung Đang Gắn Trên Sân Khấu</h3>
+          <span class="text-xs text-slate-400">Mọi thay đổi vị trí / kích thước cập nhật tức thì lên màn LED</span>
+        </div>
+        <div id="customStickersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STUDIO TAB 3: KHO THƯ VIỆN ẢNH & TẢI HÀNG LOẠT ==================== -->
+    <section id="panelLibrary" class="hidden space-y-6">
+      <!-- Multi-file Dropzone -->
+      <div id="libraryBatchDropzone"
+        class="glass-card rounded-2xl p-8 border-2 border-dashed border-amber-400/45 text-center space-y-3 cursor-pointer hover:border-amber-300 transition"
+        onclick="document.getElementById('batchLibraryInput').click()">
+        <div class="text-4xl">🗂️</div>
+        <div class="text-base sm:text-lg font-black text-amber-300">
+          Kéo thả nhiều ảnh PNG / GIF / SVG cùng lúc vào đây (Tối đa 12 tệp/lần)
+        </div>
+        <p class="text-xs text-slate-400 max-w-xl mx-auto">
+          Hoặc bấm để chọn nhiều tệp từ máy tính, hoặc nhấn <kbd
+            class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">Ctrl + V</kbd> để dán ảnh trực tiếp từ
+          Clipboard. Sau khi tải vào Kho, bạn có thể gán cho bất kỳ giải thưởng nào hoặc đặt làm Sticker sân khấu chỉ
+          với 1 cú nhấp chuột!
+        </p>
+        <div class="pt-1">
+          <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl tri-btn text-xs font-black shadow">
+            ⬆ Chọn Nhiều Ảnh Để Tải Vào Kho
+          </span>
+        </div>
+        <input id="batchLibraryInput" type="file" multiple
+          accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" class="hidden"
+          onchange="uploadBatchToLibrary(this.files)" />
+      </div>
+
+      <!-- Ảnh Đã Tải Lên -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-black text-base text-amber-300">📤 Ảnh & GIF Đã Tải Lên Kho (/uploads/media)</h3>
+          <button type="button" onclick="refreshLibrary()"
+            class="royal-outline-btn px-3 py-1.5 rounded-xl text-xs font-bold">🔄 Làm mới kho</button>
+        </div>
+        <div id="uploadedLibraryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      </div>
+
+      <!-- Đồ Họa Tết Tích Hợp Sẵn -->
+      <div class="space-y-3 pt-2 border-t border-slate-500/20">
+        <h3 class="font-black text-base text-sky-300">🏮 Kho Đồ Họa Tết & Vật Phẩm Mặc Định Tích Hợp Sẵn</h3>
+        <div id="builtinLibraryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL 1: CHỌN ẢNH TỪ KHO THƯ VIỆN ==================== -->
+  <div id="libraryPickerModal"
+    class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      class="glass-card w-full max-w-5xl max-h-[86vh] rounded-2xl p-5 sm:p-6 flex flex-col gap-4 border border-amber-400/40">
+      <div class="flex items-center justify-between border-b border-slate-500/20 pb-3">
+        <div>
+          <h3 class="font-black text-base sm:text-lg text-amber-300" id="pickerModalTitle">🗂️ Chọn Ảnh Từ Kho Thư Viện
+          </h3>
+          <p class="text-xs text-slate-400">Nhấp vào bất kỳ ảnh nào bên dưới để áp dụng ngay lập tức</p>
+        </div>
+        <button type="button" onclick="closeLibraryPicker()"
+          class="px-3 py-1.5 rounded-xl royal-outline-btn text-xs font-bold">✕ Đóng</button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 space-y-5 pr-1">
+        <div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2.5">Ảnh Đã Tải Lên Của Bạn
+          </div>
+          <div id="pickerUploadedGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+        </div>
+        <div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400 mb-2.5">Đồ Họa Tết Có Sẵn Trong Hệ
+            Thống</div>
+          <div id="pickerBuiltinGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: LIGHTBOX PHÓNG TO SOI ẢNH ==================== -->
+  <div id="imageLightboxModal"
+    class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+    onclick="closeLightbox(event)">
+    <div class="glass-card max-w-3xl w-full rounded-2xl p-5 space-y-4 border border-amber-400/40"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <div class="font-black text-sm text-amber-300 truncate" id="lightboxTitle">Xem chi tiết ảnh</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="document.getElementById('lightboxWell').classList.toggle('checkerboard-well')"
+            class="px-3 py-1 rounded-lg royal-outline-btn text-xs font-bold">🏁 Đổi nền Caro / Đỏ</button>
+          <button type="button" onclick="document.getElementById('imageLightboxModal').classList.add('hidden')"
+            class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">✕ Đóng</button>
+        </div>
+      </div>
+      <div id="lightboxWell"
+        class="stage-preview-well rounded-xl h-[55vh] flex items-center justify-center p-6 overflow-hidden border border-amber-500/30">
+        <img id="lightboxImg" src="" alt="" class="max-h-full max-w-full object-contain drop-shadow-2xl" />
+      </div>
+      <div class="text-[11px] font-mono text-slate-400 break-all text-center" id="lightboxUrl"></div>
+    </div>
+  </div>
+
+  <script>
+    const SLOTS = [
+      { key: 'prize_1', cat: 'prizes', badge: 'GIẢI ĐẠI CÁT', title: 'GIẢI ĐẠI CÁT — Cây nước nóng lạnh', hint: 'Hiện trên vòng quay 12 múi, tủ cơ cấu giải & bục vinh danh Giải ĐẠI CÁT' },
+      { key: 'prize_2', cat: 'prizes', badge: 'GIẢI PHÚC', title: 'GIẢI PHÚC — Bộ bát 12 món Bát Tràng', hint: 'Hiện trên vòng quay 12 múi, tủ cơ cấu giải & bục vinh danh Giải PHÚC' },
+      { key: 'prize_3', cat: 'prizes', badge: 'GIẢI LỘC', title: 'GIẢI LỘC — Bình siêu tốc Delites', hint: 'Hiện trên vòng quay 12 múi, tủ cơ cấu giải & bục vinh danh Giải LỘC' },
+      { key: 'prize_4_group', cat: 'prizes', badge: 'GIẢI THỌ (COMBO)', title: 'GIẢI THỌ — Combo Thùng Mỳ + Gạo 5kg', hint: 'Ảnh đại diện chung cho Giải THỌ trên vòng quay & bục cơ cấu giải' },
+      { key: 'gift_noodle', cat: 'prizes', badge: 'GIẢI THỌ (MỲ)', title: 'Thùng Mỳ Hảo Hảo (Riêng)', hint: 'Hiện trên thẻ vinh danh nhân viên trúng Mỳ Hảo Hảo khi nổ 10 hòm lộc' },
+      { key: 'gift_rice', cat: 'prizes', badge: 'GIẢI THỌ (GẠO)', title: 'Túi Gạo Thơm 5kg (Riêng)', hint: 'Hiện trên thẻ vinh danh nhân viên trúng Gạo 5kg khi nổ 10 hòm lộc' },
+
+      { key: 'title_banner', cat: 'stage', badge: 'BIỂN HIỆU CHÍNH', title: 'Ảnh Biển Hiệu "Xuân Rộn Ràng — Lộc Ngập Tràn"', hint: 'Dùng khi bật Option 2 (Dùng Ảnh Banner Riêng) thay cho khung chữ mặc định • Hỗ trợ PNG tách nền / GIF / SVG' },
+      {
+        key: 'stage_bg', cat: 'stage', badge: 'ẢNH NỀN SÂN KHẤU', title: 'Nền Sân Khấu LED 16:9 Toàn Cảnh', hint: 'Ảnh nền đại lễ chiếu full màn hình LED • Có sẵn 2 mẫu Gala Đông Sơn & Gấm Đỏ', presets: [
+          { label: '🏮 Gala Trống Đồng 3D', url: '/images/stage/tet-gala-bg.jpg' },
+          { label: '🧧 Nền Gấm Đỏ Hoàng Kim', url: '/images/stage/crimson-brocade-bg.svg' }
+        ]
+      },
+      { key: 'company_logo', cat: 'stage', badge: 'THƯƠNG HIỆU', title: 'Logo Công Ty Trên Đỉnh Sân Khấu', hint: 'Hiển thị trang trọng trong huy hiệu ngọc hoàng kim phía trên biển hiệu' },
+      {
+        key: 'mascot', cat: 'stage', badge: 'LINH VẬT TẾT', title: 'Linh Vật Tết Đứng Cạnh Bục Quay', hint: 'Đứng cạnh bục QUAY NGAY • Hỗ trợ PNG tách nền, SVG hoặc ảnh GIF cử động', presets: [
+          { label: '🐐 Dê Tết Tách Nền', url: '/images/defaults/mascot-tet.svg' },
+          { label: '🏅 Huy Chương Dê 3D', url: '/images/defaults/mascot-goat-medallion.png' }
+        ]
+      },
+      {
+        key: 'wheel_halo', cat: 'stage', badge: 'HÀO QUANG VÒNG QUAY', title: 'Vòng Trống Đồng Xoay Sau Vòng Quay', hint: 'Đồ họa Mandala / Trống Đồng xoay chậm tỏa hào quang phía sau vòng quay 12 múi', presets: [
+          { label: '❂ Trống Đồng Đông Sơn', url: '/images/stage/dong-son-halo.svg' }
+        ]
+      },
+      { key: 'decor_top_left', cat: 'stage', badge: 'GÓC TRÊN TRÁI', title: 'Hoa Mai & Đèn Lồng Góc Trên Trái', hint: 'Cành hoa mai, hoa đào & đèn lồng đung đưa góc trên bên trái màn LED' },
+      { key: 'decor_top_right', cat: 'stage', badge: 'GÓC TRÊN PHẢI', title: 'Hoa Mai & Đèn Lồng Góc Trên Phải', hint: 'Cành hoa mai, hoa đào & đèn lồng đung đưa góc trên bên phải màn LED' },
+      { key: 'decor_bottom_left', cat: 'stage', badge: 'GÓC DƯỚI TRÁI', title: 'Mây Vàng / Trang Trí Chân Trái', hint: 'Trang trí góc dưới bên trái màn LED (mây vàng như ý, bánh chưng, dưa hấu...)' },
+      { key: 'decor_bottom_right', cat: 'stage', badge: 'GÓC DƯỚI PHẢI', title: 'Mây Vàng / Trang Trí Chân Phải', hint: 'Trang trí góc dưới bên phải màn LED giúp sân khấu lớn đầy đặn, cân đối' },
+      { key: 'banner_cloud', cat: 'stage', badge: 'MÂY BIỂN HIỆU', title: 'Mây Vàng Như Ý Hai Bên Biển Hiệu', hint: 'Đôi mây vàng cung đình ốp hai bên biển hiệu Xuân Rộn Ràng — Lộc Ngập Tràn' }
+    ];
+
+    const POSITION_LABELS = {
+      bottom_left: '↙ Góc dưới trái',
+      bottom_right: '↘ Góc dưới phải',
+      wheel_left: '⬅ Cạnh trái vòng quay',
+      wheel_right: '➡ Cạnh phải vòng quay',
+      top_left: '↖ Góc trên trái',
+      top_right: '↗ Góc trên phải',
+      banner_top: '⬆ Đỉnh biển hiệu',
+      custom_xy: '🎯 Tọa độ X/Y tự do'
+    };
+
+    let mediaState = <%- JSON.stringify(settings.media || {}) %>;
+    let mediaConfig = <%- JSON.stringify(settings.mediaConfig || {}) %>;
+    let customStickers = <%- JSON.stringify(settings.customStickers || []) %>;
+    let libraryData = { uploaded: [], builtins: [] };
+    let activeStudioTab = 'slots';
+    let activeSlotCategory = 'all';
+    let useCheckerboard = false;
+    let pickerContext = null;
+    const expandedSlots = new Set();
+    const slotPatchTimers = {};
+
+    function getSlotCfg(slot) {
+      const c = mediaConfig?.[slot] || {};
+      return {
+        visible: c.visible !== false,
+        scale: Number.isFinite(Number(c.scale)) ? Number(c.scale) : 1,
+        offsetX: Number.isFinite(Number(c.offsetX)) ? Number(c.offsetX) : 0,
+        offsetY: Number.isFinite(Number(c.offsetY)) ? Number(c.offsetY) : 0,
+        opacity: Number.isFinite(Number(c.opacity)) ? Number(c.opacity) : 1
+      };
+    }
+
+    function isSlotActive(slot) {
+      return Boolean(mediaState[slot]) && getSlotCfg(slot).visible;
+    }
+
+    function hasCustomTransform(cfg) {
+      return Math.abs(cfg.scale - 1) > 0.01 || Math.abs(cfg.offsetX) > 0.05 || Math.abs(cfg.offsetY) > 0.05 || Math.abs(cfg.opacity - 1) > 0.01;
+    }
+
+    function formatSlotSummary(cfg) {
+      const parts = [`${Math.round(cfg.scale * 100)}%`];
+      if (cfg.offsetX) parts.push(`X:${cfg.offsetX > 0 ? '+' : ''}${cfg.offsetX}`);
+      if (cfg.offsetY) parts.push(`Y:${cfg.offsetY > 0 ? '+' : ''}${cfg.offsetY}`);
+      if (cfg.opacity < 0.99) parts.push(`Rõ:${Math.round(cfg.opacity * 100)}%`);
+      return parts.length === 1 && Math.round(cfg.scale * 100) === 100 ? '100% • Mặc định' : parts.join(' • ');
+    }
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const toast = (msg, type = 'success') => (window.notify ? window.notify(msg, type) : alert(msg));
+
+    function formatBytes(bytes) {
+      if (!bytes) return '';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    // ==================== 1. STUDIO TABS & LIVE MINI PREVIEW ====================
+    window.switchStudioTab = (tab) => {
+      activeStudioTab = tab;
+      ['slots', 'stickers', 'library'].forEach((t) => {
+        document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
+      });
+      document.getElementById('slotFilterBar').classList.toggle('hidden', tab !== 'slots');
+      document.querySelectorAll('.studio-tab-btn').forEach((btn) => {
+        const isAct = btn.dataset.studioTab === tab;
+        btn.classList.toggle('tri-btn', isAct);
+        btn.classList.toggle('royal-outline-btn', !isAct);
+      });
+    };
+
+    window.filterSlots = (cat) => {
+      activeSlotCategory = cat;
+      document.querySelectorAll('.slot-cat-btn').forEach((btn) => {
+        const isAct = btn.dataset.slotCat === cat;
+        btn.className = isAct
+          ? 'slot-cat-btn px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40'
+          : 'slot-cat-btn px-3 py-1.5 rounded-lg hover:bg-slate-500/15 text-slate-400';
+      });
+      renderSlotCards();
+    };
+
+    window.togglePreviewCheckerboard = () => {
+      useCheckerboard = !useCheckerboard;
+      document.getElementById('btnToggleChecker').classList.toggle('bg-amber-500/25', useCheckerboard);
+      document.getElementById('btnToggleChecker').classList.toggle('text-amber-300', useCheckerboard);
+      renderSlotCards();
+    };
+
+    window.setBannerMode = (mode) => {
+      const isImg = mode === 'image';
+      document.getElementById('bannerModeInput').value = isImg ? 'image' : 'default';
+
+      const btnDef = document.getElementById('btnBannerModeDefault');
+      const btnImg = document.getElementById('btnBannerModeImage');
+      const activeCls = 'px-3.5 py-2.5 rounded-xl border-2 text-left transition flex items-center gap-2.5 border-amber-400 bg-amber-500/20 text-amber-200';
+      const idleCls = 'px-3.5 py-2.5 rounded-xl border-2 text-left transition flex items-center gap-2.5 border-slate-500/30 bg-slate-500/5 text-slate-400 hover:border-amber-400/40';
+      btnDef.className = isImg ? idleCls : activeCls;
+      btnImg.className = isImg ? activeCls : idleCls;
+
+      document.getElementById('bannerImageQuickBox').classList.toggle('hidden', !isImg);
+      document.getElementById('bannerTextFieldsWrap').classList.toggle('opacity-60', isImg);
+      syncLiveMiniPreview();
+    };
+
+    window.syncLiveMiniPreview = () => {
+      const PX_PER_REM = 3.6;
+      const applyMiniTransform = (el, slotKey) => {
+        if (!el) return;
+        const cfg = getSlotCfg(slotKey);
+        el.style.scale = cfg.scale !== 1 ? String(cfg.scale) : '';
+        el.style.translate = (cfg.offsetX || cfg.offsetY)
+          ? `${(cfg.offsetX * PX_PER_REM).toFixed(1)}px ${(cfg.offsetY * PX_PER_REM).toFixed(1)}px`
+          : '';
+        el.style.opacity = cfg.opacity !== 1 ? String(cfg.opacity) : '';
+      };
+
+      const setMiniSlot = (id, slotKey, transformTargetId = null) => {
+        const el = document.getElementById(id);
+        const target = transformTargetId ? document.getElementById(transformTargetId) : el;
+        if (!el) return;
+        const active = isSlotActive(slotKey);
+        if (active) {
+          el.src = mediaState[slotKey];
+          el.classList.remove('hidden');
+          if (target) target.classList.remove('hidden');
+          applyMiniTransform(target || el, slotKey);
+        } else {
+          el.classList.add('hidden');
+          if (target && target !== el) target.classList.add('hidden');
+        }
+      };
+
+      setMiniSlot('miniBgImg', 'stage_bg');
+      setMiniSlot('miniLogo', 'company_logo', 'miniLogoDock');
+      setMiniSlot('miniTopLeft', 'decor_top_left');
+      setMiniSlot('miniTopRight', 'decor_top_right');
+      setMiniSlot('miniBottomLeft', 'decor_bottom_left');
+      setMiniSlot('miniBottomRight', 'decor_bottom_right');
+      setMiniSlot('miniHalo', 'wheel_halo');
+      setMiniSlot('miniMascot', 'mascot');
+      setMiniSlot('miniBannerCloudL', 'banner_cloud');
+      setMiniSlot('miniBannerCloudR', 'banner_cloud');
+      setMiniSlot('miniP1', 'prize_1');
+      setMiniSlot('miniP2', 'prize_2');
+      setMiniSlot('miniP3', 'prize_3');
+      setMiniSlot('miniP4', 'prize_4_group');
+
+      // Quick title banner preview + Mini Stage Banner Mode toggle
+      const hasTitleImg = Boolean(mediaState.title_banner);
+      const isImgBannerMode = document.getElementById('bannerModeInput').value === 'image';
+      const showImgBanner = isImgBannerMode && isSlotActive('title_banner');
+      const showDefaultBanner = !isImgBannerMode;
+
+      const qImg = document.getElementById('quickTitleBannerPreview');
+      const qEmpty = document.getElementById('quickTitleBannerEmpty');
+      if (qImg && qEmpty) {
+        if (hasTitleImg) { qImg.src = mediaState.title_banner; qImg.classList.remove('hidden'); qEmpty.classList.add('hidden'); }
+        else { qImg.classList.add('hidden'); qEmpty.classList.remove('hidden'); }
+      }
+      const miniBannerImg = document.getElementById('miniBannerCustomImg');
+      const miniBannerDef = document.getElementById('miniBannerDefaultBox');
+      if (miniBannerImg && miniBannerDef) {
+        if (showImgBanner) {
+          miniBannerImg.src = mediaState.title_banner;
+          miniBannerImg.classList.remove('hidden');
+          applyMiniTransform(miniBannerImg, 'title_banner');
+        } else {
+          miniBannerImg.classList.add('hidden');
+        }
+        miniBannerDef.classList.toggle('hidden', !showDefaultBanner);
+      }
+
+      const mascotEl = document.getElementById('miniMascot');
+      if (mascotEl) {
+        mascotEl.classList.toggle('rounded-full', document.getElementById('mascotFrame').value === 'gold_circle');
+        mascotEl.classList.toggle('border', document.getElementById('mascotFrame').value === 'gold_circle');
+        mascotEl.classList.toggle('border-amber-300', document.getElementById('mascotFrame').value === 'gold_circle');
+      }
+
+      document.getElementById('miniTitleTop').textContent = document.getElementById('titleTop').value || 'Xuân rộn ràng';
+      document.getElementById('miniTitleMain').textContent = document.getElementById('titleMain').value || 'LỘC NGẬP TRÀN';
+      document.getElementById('miniTitleSub').textContent = document.getElementById('titleSub').value || 'Bốc thăm may mắn';
+
+      // Render mini custom stickers
+      const posStyle = (s) => {
+        const map = {
+          top_left: 'top:6%;left:4%;',
+          top_right: 'top:6%;right:4%;',
+          bottom_left: 'bottom:6%;left:5%;',
+          bottom_right: 'bottom:6%;right:5%;',
+          wheel_left: 'top:54%;left:26%;transform:translateY(-50%);',
+          wheel_right: 'top:54%;right:26%;transform:translateY(-50%);',
+          banner_top: 'top:3%;left:50%;transform:translateX(-50%);'
+        };
+        if (s.position === 'custom_xy') return `left:${s.x}%;top:${s.y}%;transform:translate(-50%,-50%);`;
+        return map[s.position] || map.bottom_left;
+      };
+
+      const visibleStickers = (customStickers || []).filter((s) => s.visible !== false && s.url);
+      const renderMiniGroup = (layer) => visibleStickers
+        .filter((s) => (s.layer || 'front') === layer)
+        .map((s) => {
+          const wPct = Math.max(4, Math.min(28, Number(s.widthRem || 10) * 1.05));
+          return `<img src="${esc(s.url)}" alt="" style="position:absolute;${posStyle(s)}width:${wPct}%;opacity:${s.opacity ?? 1}" class="object-contain drop-shadow" />`;
+        }).join('');
+
+      document.getElementById('miniStickersBehind').innerHTML = renderMiniGroup('behind');
+      document.getElementById('miniStickersFront').innerHTML = renderMiniGroup('front');
+    };
+
+    // ==================== 2. RENDER 16 STAGE MEDIA SLOTS (SHOW/HIDE + EMPTY + TRANSFORM) ====================
+    function renderSlotCards() {
+      const grid = document.getElementById('mediaGrid');
+      const filtered = SLOTS.filter((s) => activeSlotCategory === 'all' || s.cat === activeSlotCategory);
+      const wellCls = useCheckerboard ? 'checkerboard-well' : 'stage-preview-well';
+
+      grid.innerHTML = filtered.map((s) => {
+        const url = mediaState[s.key] || '';
+        const cfg = getSlotCfg(s.key);
+        const isEmpty = !url;
+        const isVisible = cfg.visible;
+        const isAdjusted = hasCustomTransform(cfg);
+        const isOpen = expandedSlots.has(s.key) || isAdjusted;
+        const lower = url.toLowerCase();
+        const isGif = lower.endsWith('.gif');
+        const isSvg = lower.endsWith('.svg');
+        const isCustomUpload = url.startsWith('/uploads/media/');
+
+        const presetBtns = (s.presets || []).map((p) =>
+          `<button type="button" onclick="applyPreset('${s.key}', '${p.url}')"
+                 class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold hover:bg-amber-500/25 transition">
+           ${p.label}
+         </button>`
+        ).join('');
+
+        const previewTransformStyle = [
+          cfg.scale !== 1 ? `scale:${Math.max(0.45, Math.min(1.65, cfg.scale))}` : '',
+          (cfg.offsetX || cfg.offsetY) ? `translate:${(cfg.offsetX * 1.6).toFixed(1)}px ${(cfg.offsetY * 1.6).toFixed(1)}px` : '',
+          cfg.opacity !== 1 ? `opacity:${cfg.opacity}` : ''
+        ].filter(Boolean).join(';');
+
+        return `
+        <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3 ${(!isVisible || isEmpty) ? 'border-slate-500/30' : ''}"
+             ondragover="onSlotDragOver(event, this)"
+             ondragleave="onSlotDragLeave(this)"
+             ondrop="onSlotDrop(event, '${s.key}', this)">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/35 tracking-wider">${s.badge}</span>
+                ${isEmpty ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">🚫 ĐỂ TRỐNG</span>' : ''}
+                ${!isEmpty && !isVisible ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-500/25 text-slate-300 border border-slate-400/35">🙈 ĐANG ẨN</span>' : ''}
+                ${!isEmpty && isCustomUpload ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">ẢNH RIÊNG</span>' : ''}
+                ${!isEmpty && isGif ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-pink-500/20 text-pink-300 border border-pink-500/40">✨ GIF</span>' : ''}
+                ${!isEmpty && isSvg ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-500/35">SVG</span>' : ''}
+              </div>
+              <button type="button" onclick="toggleSlotVisible('${s.key}')"
+                      class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition flex items-center gap-1 ${isVisible ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30' : 'bg-slate-500/20 text-slate-400 border border-slate-500/35 hover:border-amber-400/50'}"
+                      title="${isVisible ? 'Đang hiển thị trên sân khấu LED — bấm để tạm ẩn' : 'Đang tạm ẩn trên sân khấu LED — bấm để hiện lại'}">
+                <span>${isVisible ? '👁️ Hiện' : '🙈 Ẩn'}</span>
+              </button>
+            </div>
+            <div class="font-extrabold text-sm leading-snug ${(!isVisible || isEmpty) ? 'opacity-75' : ''}">${s.title}</div>
+            <div class="text-[11px] text-slate-400 leading-relaxed">${s.hint}</div>
+          </div>
+
+          <!-- Preview Box + Hover Quick Zoom -->
+          <div class="group relative h-44 rounded-xl ${wellCls} border border-amber-500/30 flex items-center justify-center overflow-hidden p-3 ${url ? 'cursor-pointer' : ''}"
+               onclick="${url ? `openLightbox('${esc(url)}', '${esc(s.title)}')` : ''}">
+            ${url
+            ? `<img id="slotPreviewImg-${s.key}" src="${esc(url)}?t=${Date.now()}" alt="${esc(s.title)}" style="${previewTransformStyle}" class="max-h-full max-w-full object-contain drop-shadow-xl transition duration-200 ${!isVisible ? 'opacity-35 grayscale-[40%]' : 'group-hover:brightness-105'}" />`
+            : `<div class="text-center px-4 space-y-1">
+                 <div class="text-xl">🚫</div>
+                 <div class="text-xs font-extrabold text-amber-200">Đang để trống (Không để ảnh)</div>
+                 <div class="text-[10px] text-amber-100/75">Kéo thả tệp vào đây, bấm <b>Tải ảnh</b>, <b>Kho</b> hoặc <b>↺ Mặc định</b> để gắn lại</div>
+               </div>`}
+            ${url && !isVisible ? `
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span class="px-3 py-1 rounded-full bg-black/75 border border-amber-300/40 text-amber-200 text-[11px] font-black shadow-lg">🙈 ĐANG TẠM ẨN TRÊN LED</span>
+              </div>` : ''}
+            <div class="absolute inset-x-2 bottom-2 opacity-0 group-hover:opacity-100 transition flex items-center justify-between px-2.5 py-1 rounded-lg bg-black/70 text-[10px] text-amber-200 font-bold pointer-events-none">
+              <span>📥 Kéo thả ảnh trực tiếp vào thẻ</span>
+              <span>${url ? '🔍 Bấm phóng to' : '✨ Sẵn sàng nhận ảnh'}</span>
+            </div>
+          </div>
+
+          ${presetBtns ? `<div class="flex flex-wrap gap-1.5">${presetBtns}</div>` : ''}
+
+          <!-- Thanh Thao Tác Chính: Tải ảnh | Kho | Để trống | URL | Mặc định -->
+          <div class="space-y-2 pt-0.5">
+            <div class="grid grid-cols-12 gap-1.5 text-xs font-bold">
+              <label class="col-span-4 text-center cursor-pointer px-2 py-2 rounded-xl tri-btn flex items-center justify-center gap-1" title="Tải ảnh PNG/JPG/WEBP/GIF/SVG mới lên">
+                <span>⬆ Tải ảnh</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" class="hidden" onchange="uploadSlotFile('${s.key}', this.files[0])" />
+              </label>
+              <button type="button" onclick="openLibraryPicker({ mode: 'slot', slot: '${s.key}', title: '${esc(s.title)}' })"
+                      class="col-span-3 px-2 py-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 hover:bg-amber-500/25 transition" title="Chọn từ Kho thư viện ảnh">
+                🗂️ Kho
+              </button>
+              <button type="button" onclick="clearSlotEmpty('${s.key}', '${esc(s.title)}')"
+                      class="col-span-3 px-1.5 py-2 rounded-xl border transition flex items-center justify-center gap-1 ${isEmpty ? 'bg-rose-500/25 border-rose-400/50 text-rose-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20'}"
+                      title="Để trống — không hiển thị bất kỳ ảnh nào ở vị trí này trên sân khấu LED">
+                🚫 Trống
+              </button>
+              <div class="col-span-2 flex gap-1">
+                <button type="button" onclick="promptSlotUrl('${s.key}', '${esc(s.title)}')"
+                        class="flex-1 py-2 rounded-xl royal-outline-btn" title="Dán đường dẫn URL ảnh">
+                  🔗
+                </button>
+                <button type="button" onclick="resetSlot('${s.key}')"
+                        class="flex-1 py-2 rounded-xl royal-outline-btn text-slate-400 hover:text-amber-300" title="Khôi phục ảnh mặc định ban đầu">
+                  ↺
+                </button>
+              </div>
+            </div>
+
+            <!-- Nút Mở & Khung Căn Chỉnh Kích Thước / Tọa Độ (To nhỏ • Trên dưới • Trái phải) -->
+            <button type="button" onclick="toggleSlotAdjustPanel('${s.key}')"
+                    class="w-full px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition flex items-center justify-between gap-2 ${isAdjusted ? 'bg-amber-500/15 border-amber-400/45 text-amber-300' : 'royal-outline-btn text-slate-400'}">
+              <span class="flex items-center gap-1.5">
+                <span>🎛️</span>
+                <span>Căn chỉnh To nhỏ • Trên dưới • Trái phải</span>
+              </span>
+              <span id="slotCfgSummary-${s.key}" class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-slate-500/15">${formatSlotSummary(cfg)}</span>
+            </button>
+
+            <div id="slotAdjustPanel-${s.key}" class="${isOpen ? '' : 'hidden'} p-3 rounded-xl bg-slate-500/10 border border-amber-400/30 space-y-2.5 text-[11px]">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between font-bold mb-0.5">
+                    <span>🔍 Cỡ To / Nhỏ:</span>
+                    <span id="slotValScale-${s.key}" class="font-mono text-amber-300">${Math.round(cfg.scale * 100)}%</span>
+                  </div>
+                  <input id="slotInpScale-${s.key}" type="range" min="0.25" max="2.5" step="0.05" value="${cfg.scale}"
+                         class="w-full accent-amber-400"
+                         oninput="onSlotSliderInput('${s.key}')" />
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold mb-0.5">
+                    <span>✨ Độ rõ:</span>
+                    <span id="slotValOp-${s.key}" class="font-mono text-amber-300">${Math.round(cfg.opacity * 100)}%</span>
+                  </div>
+                  <input id="slotInpOp-${s.key}" type="range" min="0.15" max="1" step="0.05" value="${cfg.opacity}"
+                         class="w-full accent-amber-400"
+                         oninput="onSlotSliderInput('${s.key}')" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex items-center justify-between font-bold mb-0.5">
+                    <span>↕ Trên / Dưới:</span>
+                    <span id="slotValY-${s.key}" class="font-mono text-amber-300">${cfg.offsetY > 0 ? '+' : ''}${cfg.offsetY} rem</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="nudgeSlotOffset('${s.key}', 0, -0.5)" class="px-1.5 py-0.5 rounded bg-slate-500/20 hover:bg-amber-500/25 font-black" title="Dịch lên trên">⬆</button>
+                    <input id="slotInpY-${s.key}" type="range" min="-30" max="30" step="0.5" value="${cfg.offsetY}"
+                           class="w-full accent-amber-400"
+                           oninput="onSlotSliderInput('${s.key}')" />
+                    <button type="button" onclick="nudgeSlotOffset('${s.key}', 0, 0.5)" class="px-1.5 py-0.5 rounded bg-slate-500/20 hover:bg-amber-500/25 font-black" title="Dịch xuống dưới">⬇</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between font-bold mb-0.5">
+                    <span>↔ Trái / Phải:</span>
+                    <span id="slotValX-${s.key}" class="font-mono text-amber-300">${cfg.offsetX > 0 ? '+' : ''}${cfg.offsetX} rem</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="nudgeSlotOffset('${s.key}', -0.5, 0)" class="px-1.5 py-0.5 rounded bg-slate-500/20 hover:bg-amber-500/25 font-black" title="Dịch sang trái">⬅</button>
+                    <input id="slotInpX-${s.key}" type="range" min="-35" max="35" step="0.5" value="${cfg.offsetX}"
+                           class="w-full accent-amber-400"
+                           oninput="onSlotSliderInput('${s.key}')" />
+                    <button type="button" onclick="nudgeSlotOffset('${s.key}', 0.5, 0)" class="px-1.5 py-0.5 rounded bg-slate-500/20 hover:bg-amber-500/25 font-black" title="Dịch sang phải">➡</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-1 border-t border-slate-500/20">
+                <span class="text-[10px] text-slate-400">Âm (-) = Lên / Trái • Dương (+) = Xuống / Phải</span>
+                <button type="button" onclick="resetSlotTransform('${s.key}')"
+                        class="px-2.5 py-1 rounded-lg royal-outline-btn text-[10px] font-extrabold hover:text-amber-300">
+                  ↺ Đặt lại cỡ & vị trí gốc
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    window.toggleSlotAdjustPanel = (slot) => {
+      const panel = document.getElementById(`slotAdjustPanel-${slot}`);
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willOpen);
+      if (willOpen) expandedSlots.add(slot);
+      else expandedSlots.delete(slot);
+    };
+
+    window.toggleAllAdjustPanels = () => {
+      const allOpen = SLOTS.every((s) => expandedSlots.has(s.key));
+      if (allOpen) expandedSlots.clear();
+      else SLOTS.forEach((s) => expandedSlots.add(s.key));
+      const lbl = document.getElementById('lblExpandAllAdjust');
+      if (lbl) lbl.textContent = allOpen ? 'Mở căn chỉnh tất cả' : 'Thu gọn căn chỉnh';
+      renderSlotCards();
+    };
+
+    async function sendSlotConfigPatch(slot, patch, showToast = false) {
+      const res = await fetch(`/api/admin/media/slot/${encodeURIComponent(slot)}/config`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast(data.message || 'Lỗi lưu cấu hình vị trí ảnh', 'error');
+        return null;
+      }
+      if (data.mediaConfig) mediaConfig = data.mediaConfig;
+      if (showToast) toast(data.message, 'info');
+      return data;
+    }
+
+    window.toggleSlotVisible = async (slot) => {
+      const curr = getSlotCfg(slot);
+      const nextVisible = !curr.visible;
+      mediaConfig[slot] = { ...curr, visible: nextVisible };
+      renderSlotCards();
+      syncLiveMiniPreview();
+      await sendSlotConfigPatch(slot, { visible: nextVisible }, false);
+      toast(nextVisible ? '👁️ Đã bật hiển thị vị trí ảnh trên màn LED!' : '🙈 Đã tạm ẩn vị trí ảnh trên màn LED!', 'info');
+    };
+
+    window.clearSlotEmpty = async (slot, title = '') => {
+      await setSlotUrl(slot, '');
+    };
+
+    function applyLocalSlotSliderUI(slot, cfg) {
+      mediaConfig[slot] = cfg;
+      const elScale = document.getElementById(`slotValScale-${slot}`);
+      const elOp = document.getElementById(`slotValOp-${slot}`);
+      const elX = document.getElementById(`slotValX-${slot}`);
+      const elY = document.getElementById(`slotValY-${slot}`);
+      const elSum = document.getElementById(`slotCfgSummary-${slot}`);
+      const elPrev = document.getElementById(`slotPreviewImg-${slot}`);
+
+      if (elScale) elScale.textContent = `${Math.round(cfg.scale * 100)}%`;
+      if (elOp) elOp.textContent = `${Math.round(cfg.opacity * 100)}%`;
+      if (elX) elX.textContent = `${cfg.offsetX > 0 ? '+' : ''}${cfg.offsetX} rem`;
+      if (elY) elY.textContent = `${cfg.offsetY > 0 ? '+' : ''}${cfg.offsetY} rem`;
+      if (elSum) elSum.textContent = formatSlotSummary(cfg);
+      if (elPrev) {
+        elPrev.style.scale = cfg.scale !== 1 ? String(Math.max(0.45, Math.min(1.65, cfg.scale))) : '';
+        elPrev.style.translate = (cfg.offsetX || cfg.offsetY)
+          ? `${(cfg.offsetX * 1.6).toFixed(1)}px ${(cfg.offsetY * 1.6).toFixed(1)}px`
+          : '';
+        elPrev.style.opacity = cfg.opacity !== 1 ? String(cfg.opacity) : '';
+      }
+      syncLiveMiniPreview();
+    }
+
+    function scheduleSlotConfigSync(slot, cfg) {
+      clearTimeout(slotPatchTimers[slot]);
+      slotPatchTimers[slot] = setTimeout(() => {
+        sendSlotConfigPatch(slot, cfg, false);
+      }, 160);
+    }
+
+    window.onSlotSliderInput = (slot) => {
+      const curr = getSlotCfg(slot);
+      const scale = Number(document.getElementById(`slotInpScale-${slot}`)?.value ?? curr.scale);
+      const opacity = Number(document.getElementById(`slotInpOp-${slot}`)?.value ?? curr.opacity);
+      const offsetX = Number(document.getElementById(`slotInpX-${slot}`)?.value ?? curr.offsetX);
+      const offsetY = Number(document.getElementById(`slotInpY-${slot}`)?.value ?? curr.offsetY);
+      const next = { ...curr, scale, opacity, offsetX, offsetY };
+      expandedSlots.add(slot);
+      applyLocalSlotSliderUI(slot, next);
+      scheduleSlotConfigSync(slot, next);
+    };
+
+    window.nudgeSlotOffset = (slot, dx, dy) => {
+      const curr = getSlotCfg(slot);
+      const nextX = Math.round(Math.max(-35, Math.min(35, curr.offsetX + dx)) * 10) / 10;
+      const nextY = Math.round(Math.max(-30, Math.min(30, curr.offsetY + dy)) * 10) / 10;
+      const inpX = document.getElementById(`slotInpX-${slot}`);
+      const inpY = document.getElementById(`slotInpY-${slot}`);
+      if (inpX) inpX.value = nextX;
+      if (inpY) inpY.value = nextY;
+      const next = { ...curr, offsetX: nextX, offsetY: nextY };
+      expandedSlots.add(slot);
+      applyLocalSlotSliderUI(slot, next);
+      scheduleSlotConfigSync(slot, next);
+    };
+
+    window.resetSlotTransform = async (slot) => {
+      expandedSlots.add(slot);
+      const curr = getSlotCfg(slot);
+      mediaConfig[slot] = { visible: curr.visible, scale: 1, offsetX: 0, offsetY: 0, opacity: 1 };
+      renderSlotCards();
+      syncLiveMiniPreview();
+      await sendSlotConfigPatch(slot, { resetTransform: true, visible: curr.visible }, false);
+      toast('↺ Đã đặt lại kích thước & vị trí chuẩn ban đầu!', 'info');
+    };
+
+    window.onSlotDragOver = (e, el) => {
+      e.preventDefault();
+      el.classList.add('dropzone-active');
+    };
+    window.onSlotDragLeave = (el) => el.classList.remove('dropzone-active');
+    window.onSlotDrop = (e, slot, el) => {
+      e.preventDefault();
+      el.classList.remove('dropzone-active');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) uploadSlotFile(slot, file);
+    };
+
+    window.uploadSlotFile = async (slot, file) => {
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch(`/api/admin/media/upload/${slot}`, { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Tải ảnh thất bại', 'error');
+      mediaState = data.media;
+      if (data.mediaConfig) mediaConfig = data.mediaConfig;
+      if (data.library) updateLibraryState(data.library);
+      renderSlotCards();
+      syncLiveMiniPreview();
+      toast(data.message, 'success');
+    };
+
+    window.setSlotUrl = async (slot, url) => {
+      const res = await fetch(`/api/admin/media/slot/${slot}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Không thể gán ảnh', 'error');
+      mediaState = data.media;
+      if (data.mediaConfig) mediaConfig = data.mediaConfig;
+      if (data.library) updateLibraryState(data.library);
+      renderSlotCards();
+      syncLiveMiniPreview();
+      toast(data.message, url === '' ? 'info' : 'success');
+    };
+
+    window.promptSlotUrl = (slot, title) => {
+      const current = mediaState[slot] || '';
+      const next = prompt(`Nhập URL ảnh/GIF cho "${title}" (Xóa trắng để Để trống):`, current);
+      if (next === null) return;
+      setSlotUrl(slot, next.trim());
+    };
+
+    window.resetSlot = async (slot) => {
+      const res = await fetch(`/api/admin/media/${slot}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message, 'error');
+      mediaState = data.media;
+      if (data.mediaConfig) mediaConfig = data.mediaConfig;
+      if (data.library) updateLibraryState(data.library);
+      renderSlotCards();
+      syncLiveMiniPreview();
+      toast(data.message, 'info');
+    };
+
+    window.applyPreset = async (slot, presetUrl) => {
+      const res = await fetch(`/api/admin/media/${slot}?preset=${encodeURIComponent(presetUrl)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message, 'error');
+      mediaState = data.media;
+      if (data.mediaConfig) mediaConfig = data.mediaConfig;
+      if (data.library) updateLibraryState(data.library);
+      renderSlotCards();
+      syncLiveMiniPreview();
+      toast('Đã áp dụng mẫu đồ họa Tết lên sân khấu LED!', 'success');
+    };
+
+    // ==================== 3. CUSTOM STAGE STICKERS (UNLIMITED EXTRA IMAGES) ====================
+    window.toggleNewStickerXY = () => {
+      const isXY = document.getElementById('newStickerPos').value === 'custom_xy';
+      document.getElementById('newStickerXYWrap').classList.toggle('hidden', !isXY);
+    };
+
+    function showNewStickerPreview(src) {
+      const img = document.getElementById('newStickerPreviewImg');
+      const ph = document.getElementById('newStickerPlaceholder');
+      if (src) {
+        img.src = src;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    window.onNewStickerFileChange = (input) => {
+      const f = input.files?.[0];
+      if (!f) return;
+      document.getElementById('newStickerChosenUrl').value = '';
+      if (!document.getElementById('newStickerLabel').value.trim()) {
+        document.getElementById('newStickerLabel').value = f.name.replace(/\.[^.]+$/, '');
+      }
+      showNewStickerPreview(URL.createObjectURL(f));
+    };
+
+    window.promptNewStickerUrl = () => {
+      const u = prompt('Dán đường dẫn URL ảnh PNG/GIF/SVG:', '');
+      if (!u || !u.trim()) return;
+      document.getElementById('newStickerFile').value = '';
+      document.getElementById('newStickerChosenUrl').value = u.trim();
+      showNewStickerPreview(u.trim());
+    };
+
+    window.clearNewStickerSource = () => {
+      document.getElementById('newStickerFile').value = '';
+      document.getElementById('newStickerChosenUrl').value = '';
+      showNewStickerPreview('');
+    };
+
+    const stkDrop = document.getElementById('newStickerDropzone');
+    stkDrop.addEventListener('dragover', (e) => { e.preventDefault(); stkDrop.classList.add('dropzone-active'); });
+    stkDrop.addEventListener('dragleave', () => stkDrop.classList.remove('dropzone-active'));
+    stkDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      stkDrop.classList.remove('dropzone-active');
+      const f = e.dataTransfer?.files?.[0];
+      if (!f) return;
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      const inp = document.getElementById('newStickerFile');
+      inp.files = dt.files;
+      onNewStickerFileChange(inp);
+    });
+
+    window.createCustomSticker = async () => {
+      const file = document.getElementById('newStickerFile').files?.[0];
+      const chosenUrl = document.getElementById('newStickerChosenUrl').value.trim();
+      if (!file && !chosenUrl) {
+        return toast('Vui lòng tải 1 tệp ảnh/GIF hoặc bấm "Chọn từ Kho ảnh" trước!', 'warning');
+      }
+
+      const fd = new FormData();
+      if (file) fd.append('file', file);
+      if (chosenUrl) fd.append('url', chosenUrl);
+      fd.append('label', document.getElementById('newStickerLabel').value.trim() || 'Trang trí Tết');
+      fd.append('position', document.getElementById('newStickerPos').value);
+      fd.append('x', document.getElementById('newStickerX').value);
+      fd.append('y', document.getElementById('newStickerY').value);
+      fd.append('widthRem', document.getElementById('newStickerSize').value);
+      fd.append('animation', document.getElementById('newStickerAnim').value);
+      fd.append('layer', document.getElementById('newStickerLayer').value);
+
+      const res = await fetch('/api/admin/media/stickers', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Lỗi thêm ảnh', 'error');
+
+      customStickers = data.customStickers || [];
+      if (data.library) updateLibraryState(data.library);
+      clearNewStickerSource();
+      document.getElementById('newStickerLabel').value = '';
+      renderCustomStickers();
+      syncLiveMiniPreview();
+      toast(data.message, 'success');
+    };
+
+    window.patchSticker = async (id, patch) => {
+      const res = await fetch(`/api/admin/media/stickers/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Lỗi cập nhật', 'error');
+      customStickers = data.customStickers || [];
+      renderCustomStickers();
+      syncLiveMiniPreview();
+      toast('Đã đồng bộ thay đổi lên màn LED!', 'info');
+    };
+
+    window.removeSticker = async (id) => {
+      const res = await fetch(`/api/admin/media/stickers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Lỗi xóa', 'error');
+      customStickers = data.customStickers || [];
+      if (data.library) updateLibraryState(data.library);
+      renderCustomStickers();
+      syncLiveMiniPreview();
+      toast(data.message, 'info');
+    };
+
+    function renderCustomStickers() {
+      document.getElementById('tabStickerCount').textContent = customStickers.length;
+      const grid = document.getElementById('customStickersGrid');
+
+      if (!customStickers.length) {
+        grid.innerHTML = `
+        <div class="md:col-span-2 lg:col-span-3 glass-card rounded-2xl p-8 text-center text-slate-400 space-y-2">
+          <div class="text-3xl">🏮</div>
+          <div class="font-extrabold text-sm text-slate-200">Chưa có ảnh trang trí bổ sung nào</div>
+          <div class="text-xs">Sử dụng khung "Thêm Ảnh / GIF / Logo Phụ" phía trên để gắn thêm câu đối, bánh chưng, pháo hoa GIF hoặc logo phụ lên sân khấu LED.</div>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = customStickers.map((s) => `
+      <div class="glass-card rounded-2xl p-4 space-y-3 border ${s.visible !== false ? 'border-amber-400/40' : 'border-slate-500/20 opacity-65'}">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-extrabold text-sm truncate">${esc(s.label)}</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="patchSticker('${esc(s.id)}', { visible: ${s.visible === false} })"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${s.visible !== false ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-500/20 text-slate-400'}">
+              ${s.visible !== false ? '👁️ Đang hiện' : '🙈 Đang ẩn'}
+            </button>
+            <button type="button" onclick="removeSticker('${esc(s.id)}')"
+                    class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[11px] font-bold hover:bg-rose-500/25">
+              🗑️
+            </button>
+          </div>
+        </div>
+
+        <div class="h-32 rounded-xl stage-preview-well border border-amber-500/25 flex items-center justify-center p-2.5 overflow-hidden cursor-pointer"
+             onclick="openLightbox('${esc(s.url)}', '${esc(s.label)}')">
+          <img src="${esc(s.url)}" alt="${esc(s.label)}" class="max-h-full max-w-full object-contain drop-shadow-lg" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 mb-1">Vị trí LED</label>
+            <select onchange="patchSticker('${esc(s.id)}', { position: this.value })" class="ui-input w-full py-1.5 text-xs font-bold">
+              ${Object.entries(POSITION_LABELS).map(([k, lbl]) => `<option value="${k}" ${s.position === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 mb-1">Chuyển động</label>
+            <select onchange="patchSticker('${esc(s.id)}', { animation: this.value })" class="ui-input w-full py-1.5 text-xs font-bold">
+              <option value="float" ${s.animation === 'float' ? 'selected' : ''}>☁️ Bay nhẹ</option>
+              <option value="sway" ${s.animation === 'sway' ? 'selected' : ''}>🎐 Đung đưa</option>
+              <option value="pulse" ${s.animation === 'pulse' ? 'selected' : ''}>✨ Hào quang</option>
+              <option value="spin" ${s.animation === 'spin' ? 'selected' : ''}>❂ Xoay chậm</option>
+              <option value="none" ${s.animation === 'none' ? 'selected' : ''}>📌 Đứng yên</option>
+            </select>
+          </div>
+        </div>
+
+        ${s.position === 'custom_xy' ? `
+          <div class="grid grid-cols-2 gap-2.5 text-[11px] p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
+            <div>
+              <div class="flex justify-between font-bold"><span>Ngang X:</span><span>${s.x}%</span></div>
+              <input type="range" min="0" max="100" value="${s.x}" class="w-full accent-amber-400" onchange="patchSticker('${esc(s.id)}', { x: Number(this.value) })" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold"><span>Dọc Y:</span><span>${s.y}%</span></div>
+              <input type="range" min="0" max="100" value="${s.y}" class="w-full accent-amber-400" onchange="patchSticker('${esc(s.id)}', { y: Number(this.value) })" />
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="grid grid-cols-2 gap-2.5 text-[11px]">
+          <div>
+            <div class="flex justify-between font-bold text-slate-400"><span>Cỡ ảnh:</span><span class="text-amber-300 font-mono">${s.widthRem} rem</span></div>
+            <input type="range" min="3" max="32" step="0.5" value="${s.widthRem}" class="w-full accent-amber-400" onchange="patchSticker('${esc(s.id)}', { widthRem: Number(this.value) })" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold text-slate-400"><span>Độ rõ:</span><span class="text-amber-300 font-mono">${Math.round((s.opacity ?? 1) * 100)}%</span></div>
+            <input type="range" min="0.2" max="1" step="0.05" value="${s.opacity ?? 1}" class="w-full accent-amber-400" onchange="patchSticker('${esc(s.id)}', { opacity: Number(this.value) })" />
+          </div>
+        </div>
+      </div>
+    `).join('');
+    }
+
+    // ==================== 4. MEDIA LIBRARY & BATCH UPLOAD + CLIPBOARD PASTE ====================
+    function updateLibraryState(lib) {
+      libraryData = lib || { uploaded: [], builtins: [] };
+      const total = (libraryData.uploaded?.length || 0) + (libraryData.builtins?.length || 0);
+      document.getElementById('tabLibraryCount').textContent = total;
+      document.getElementById('heroLibCount').textContent = total;
+      renderLibraryGrids();
+    }
+
+    window.refreshLibrary = async () => {
+      const res = await fetch('/api/admin/media-library');
+      const data = await res.json();
+      if (data.library) updateLibraryState(data.library);
+    };
+
+    window.uploadBatchToLibrary = async (fileList) => {
+      if (!fileList || !fileList.length) return;
+      const fd = new FormData();
+      Array.from(fileList).slice(0, 12).forEach((f) => fd.append('files', f));
+      const res = await fetch('/api/admin/media-library/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Lỗi tải ảnh vào kho', 'error');
+      updateLibraryState(data.library);
+      toast(data.message, 'success');
+      return data.uploadedUrls || [];
+    };
+
+    const batchDrop = document.getElementById('libraryBatchDropzone');
+    batchDrop.addEventListener('dragover', (e) => { e.preventDefault(); batchDrop.classList.add('dropzone-active'); });
+    batchDrop.addEventListener('dragleave', () => batchDrop.classList.remove('dropzone-active'));
+    batchDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      batchDrop.classList.remove('dropzone-active');
+      if (e.dataTransfer?.files?.length) uploadBatchToLibrary(e.dataTransfer.files);
+    });
+
+    // Paste Image Directly From Clipboard (Ctrl+V anywhere!)
+    document.addEventListener('paste', async (e) => {
+      const items = Array.from(e.clipboardData?.items || []);
+      const imgItem = items.find((it) => it.type.startsWith('image/'));
+      if (!imgItem) return;
+      const blob = imgItem.getAsFile();
+      if (!blob) return;
+
+      const hint = document.getElementById('pasteStatusHint');
+      if (hint) hint.textContent = '⏳ Đang tải ảnh từ Clipboard vào Kho...';
+      const urls = await uploadBatchToLibrary([blob]);
+      if (hint) setTimeout(() => (hint.textContent = ''), 3000);
+
+      if (urls && urls[0] && activeStudioTab === 'stickers') {
+        document.getElementById('newStickerChosenUrl').value = urls[0];
+        showNewStickerPreview(urls[0]);
+        toast('Đã dán ảnh từ Clipboard vào khung tạo Sticker!', 'success');
+      }
+    });
+
+    window.deleteFromLibrary = async (filename) => {
+      if (!confirm(`Xóa tệp "${filename}" khỏi Kho thư viện ảnh?`)) return;
+      const res = await fetch(`/api/admin/media-library/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Lỗi xóa tệp', 'error');
+      if (data.media) mediaState = data.media;
+      if (data.customStickers) customStickers = data.customStickers;
+      updateLibraryState(data.library);
+      renderSlotCards();
+      renderCustomStickers();
+      syncLiveMiniPreview();
+      toast(data.message, 'info');
+    };
+
+    window.quickAddStickerFromUrl = async (url, name) => {
+      const res = await fetch('/api/admin/media/stickers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url,
+          label: name || 'Sticker Tết',
+          position: 'bottom_left',
+          widthRem: 11,
+          animation: 'float',
+          layer: 'front'
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Không thể thêm Sticker', 'error');
+      customStickers = data.customStickers || [];
+      if (data.library) updateLibraryState(data.library);
+      renderCustomStickers();
+      syncLiveMiniPreview();
+      switchStudioTab('stickers');
+      toast(data.message, 'success');
+    };
+
+    function renderLibraryCard(item, allowDelete) {
+      const slotOptions = SLOTS.map((s) => `<option value="${s.key}">${esc(s.badge)} — ${esc(s.title)}</option>`).join('');
+      return `
+      <div class="glass-card rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+        <div class="relative h-32 rounded-xl stage-preview-well border border-amber-500/25 flex items-center justify-center p-2 overflow-hidden cursor-pointer"
+             onclick="openLightbox('${esc(item.url)}', '${esc(item.filename)}')">
+          <img src="${esc(item.url)}" alt="${esc(item.filename)}" class="max-h-full max-w-full object-contain drop-shadow" />
+          ${item.usedBy?.length ? `<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-emerald-500/85 text-slate-950 font-black text-[9px]">ĐANG DÙNG (${item.usedBy.length})</span>` : ''}
+        </div>
+
+        <div>
+          <div class="font-bold text-xs truncate" title="${esc(item.filename)}">${esc(item.filename)}</div>
+          <div class="text-[10px] text-slate-400 flex justify-between mt-0.5">
+            <span>${formatBytes(item.size)}</span>
+            <span>${item.isGif ? 'GIF' : item.isSvg ? 'SVG' : 'IMG'}</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 text-[11px]">
+          <select onchange="if(this.value){ setSlotUrl(this.value, '${esc(item.url)}'); this.value=''; }" class="ui-input w-full py-1 px-2 text-[11px] font-bold">
+            <option value="">📌 Gán vào vị trí...</option>
+            ${slotOptions}
+          </select>
+          <div class="flex gap-1">
+            <button type="button" onclick="quickAddStickerFromUrl('${esc(item.url)}', '${esc(item.filename)}')"
+                    class="flex-1 py-1.5 px-2 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold hover:bg-amber-500/25" title="Đặt làm Sticker phụ trên sân khấu">
+              ✨ Sticker
+            </button>
+            <button type="button" onclick="navigator.clipboard.writeText('${esc(item.url)}'); toast('Đã copy đường dẫn ảnh!', 'info')"
+                    class="py-1.5 px-2 rounded-lg royal-outline-btn font-bold" title="Copy URL">
+              📋
+            </button>
+            ${allowDelete ? `
+              <button type="button" onclick="deleteFromLibrary('${esc(item.filename)}')"
+                      class="py-1.5 px-2 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 font-bold hover:bg-rose-500/25" title="Xóa khỏi Kho">
+                🗑️
+              </button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderLibraryGrids() {
+      const upEl = document.getElementById('uploadedLibraryGrid');
+      upEl.innerHTML = libraryData.uploaded?.length
+        ? libraryData.uploaded.map((it) => renderLibraryCard(it, true)).join('')
+        : `<div class="col-span-full glass-card rounded-xl p-6 text-center text-xs text-slate-400">Kho tải lên chưa có tệp nào. Hãy kéo thả ảnh vào khung phía trên hoặc nhấn Ctrl+V!</div>`;
+
+      document.getElementById('builtinLibraryGrid').innerHTML = (libraryData.builtins || [])
+        .map((it) => renderLibraryCard(it, false))
+        .join('');
+    }
+
+    // ==================== 5. LIBRARY PICKER MODAL & LIGHTBOX ====================
+    window.openLibraryPicker = (ctx) => {
+      pickerContext = ctx;
+      document.getElementById('pickerModalTitle').textContent = ctx.mode === 'slot'
+        ? `🗂️ Chọn Ảnh Cho: ${ctx.title}`
+        : '🗂️ Chọn Ảnh Để Tạo Sticker Sân Khấu';
+
+      const buildTile = (it) => `
+      <button type="button" onclick="onPickLibraryAsset('${esc(it.url)}', '${esc(it.filename)}')"
+              class="glass-card glass-card-hover rounded-xl p-2.5 text-left space-y-1.5 border border-slate-500/25">
+        <div class="h-24 rounded-lg stage-preview-well flex items-center justify-center p-2 overflow-hidden">
+          <img src="${esc(it.url)}" alt="" class="max-h-full max-w-full object-contain drop-shadow" />
+        </div>
+        <div class="text-[11px] font-bold truncate">${esc(it.filename)}</div>
+      </button>`;
+
+      document.getElementById('pickerUploadedGrid').innerHTML = libraryData.uploaded?.length
+        ? libraryData.uploaded.map(buildTile).join('')
+        : '<div class="col-span-full text-xs text-slate-400 italic">Chưa có ảnh tải lên riêng.</div>';
+      document.getElementById('pickerBuiltinGrid').innerHTML = (libraryData.builtins || []).map(buildTile).join('');
+
+      document.getElementById('libraryPickerModal').classList.remove('hidden');
+    };
+
+    window.closeLibraryPicker = () => {
+      document.getElementById('libraryPickerModal').classList.add('hidden');
+      pickerContext = null;
+    };
+
+    window.onPickLibraryAsset = (url, filename) => {
+      if (!pickerContext) return;
+      if (pickerContext.mode === 'slot') {
+        setSlotUrl(pickerContext.slot, url);
+      } else if (pickerContext.mode === 'newSticker') {
+        document.getElementById('newStickerFile').value = '';
+        document.getElementById('newStickerChosenUrl').value = url;
+        if (!document.getElementById('newStickerLabel').value.trim()) {
+          document.getElementById('newStickerLabel').value = filename.replace(/\.[^.]+$/, '');
+        }
+        showNewStickerPreview(url);
+        toast('Đã chọn ảnh từ Kho cho Sticker mới!', 'info');
+      }
+      closeLibraryPicker();
+    };
+
+    window.openLightbox = (url, title) => {
+      if (!url) return;
+      document.getElementById('lightboxTitle').textContent = title || 'Xem chi tiết ảnh';
+      document.getElementById('lightboxImg').src = `${url}?t=${Date.now()}`;
+      document.getElementById('lightboxUrl').textContent = url;
+      document.getElementById('imageLightboxModal').classList.remove('hidden');
+    };
+    window.closeLightbox = (e) => {
+      if (e.target.id === 'imageLightboxModal') {
+        document.getElementById('imageLightboxModal').classList.add('hidden');
+      }
+    };
+
+    // ==================== 6. SAVE STAGE UI CONFIG ====================
+    document.getElementById('btnSaveUi').addEventListener('click', async () => {
+      const bannerMode = document.getElementById('bannerModeInput').value;
+      if (bannerMode === 'image' && !mediaState.title_banner) {
+        toast('Đang lưu chế độ Option 2 (không có ảnh Banner = để trống biển hiệu trên sân khấu LED)!', 'info');
+      }
+      const payload = {
+        bannerMode,
+        titleTop: document.getElementById('titleTop').value,
+        titleMain: document.getElementById('titleMain').value,
+        titleSub: document.getElementById('titleSub').value,
+        wheelShowPrizeIcons: document.getElementById('chkWheelIcons').checked,
+        enableFloatingDecor: document.getElementById('chkFloatingDecor').checked,
+        enableFireworks: document.getElementById('chkFireworks').checked,
+        enablePetals: document.getElementById('chkPetals').checked,
+        enableSound: document.getElementById('chkSound').checked,
+        mascotFrame: document.getElementById('mascotFrame').value,
+        autoAdvanceMajor: document.getElementById('chkAutoAdvance').checked,
+        kkLayout: document.getElementById('kkLayout').value,
+        kkShowGiftThumb: document.getElementById('chkKkThumb').checked
+      };
+      const res = await fetch('/api/admin/stage-ui', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.message || 'Lỗi lưu cấu hình', 'error');
+      toast(data.message, 'success');
+    });
+
+    renderSlotCards();
+    renderCustomStickers();
+    syncLiveMiniPreview();
+    refreshLibrary();
+  </script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // Đồng bộ 2 chiều: Khi Admin kéo thả / thêm ảnh trực tiếp trên màn LED (/draw?edit=1), cập nhật lại giao diện Media Studio
+    if (typeof io === 'function') {
+      const studioSocket = io();
+      studioSocket.on('realtime:update', ({ eventType, meta }) => {
+        if (eventType !== 'MEDIA_UPDATED' || !meta) return;
+        if (document.activeElement?.type === 'range') return;
+        if (meta.media) mediaState = meta.media;
+        if (meta.mediaConfig) mediaConfig = meta.mediaConfig;
+        if (Array.isArray(meta.customStickers)) customStickers = meta.customStickers;
+        renderSlotCards();
+        renderCustomStickers();
+        syncLiveMiniPreview();
+      });
+    }
+  </script>
+  </body>
+
+  </html>

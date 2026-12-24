@@ -1,0 +1,1940 @@
+/* ==========================================================================
+   TET GALA LED STAGE EDITION — VIEWPORT-FLUID PROPORTIONAL SCALING
+   Designed for Large LED Walls (Full HD 1080p, 2K, 4K, Ultra-Wide) & Laptops
+   ========================================================================== */
+:root {
+  --stage-scale: 1;
+  --tet-red-abyss: #3b0204;
+  --tet-red-dark: #680508;
+  --tet-red: #b90e14;
+  --tet-red-bright: #e31c24;
+  --tet-gold-pale: #fffef2;
+  --tet-gold-light: #fef08a;
+  --tet-gold: #f5b935;
+  --tet-gold-amber: #d97706;
+  --tet-gold-deep: #92400e;
+  --tet-cream: #fff6dc;
+  --tet-brown: #561306;
+}
+
+/* Fluid Root Rem Scaling: every Tailwind rem class scales proportionally with LED resolution! */
+html {
+  font-size: calc(clamp(12.5px, min(0.94vw, 1.66vh), 36px) * var(--stage-scale, 1));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body.tet-body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: 'Be Vietnam Pro', 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
+  color: #fff8e7;
+  background: radial-gradient(ellipse at 50% 44%, #c9151b 0%, #83080c 54%, #3c0204 100%);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ==================== 1. GALA STAGE BACKDROP & VOLUMETRIC LIGHTING ==================== */
+.tet-default-stage-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(185, 14, 20, 0.25) 0%, rgba(55, 2, 4, 0.62) 100%),
+    url('/images/stage/tet-gala-bg.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.tet-custom-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  translate: var(--slot-tx, 0rem) var(--slot-ty, 0rem);
+  scale: var(--slot-scale, 1);
+  opacity: var(--slot-opacity, 1);
+}
+
+/* Universal Per-Slot Visibility & Transform Compositing */
+.slot-is-hidden {
+  display: none !important;
+}
+
+.slot-transformable {
+  translate: var(--slot-tx, 0rem) var(--slot-ty, 0rem);
+  scale: var(--slot-scale, 1);
+  opacity: var(--slot-opacity, 1);
+}
+
+.tet-pattern-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.11;
+  background-image:
+    radial-gradient(circle at 1.5rem 1.5rem, #fde047 1.2px, transparent 1.4px),
+    linear-gradient(45deg, rgba(254, 240, 138, 0.12) 25%, transparent 25%, transparent 75%, rgba(254, 240, 138, 0.12) 75%);
+  background-size: 3rem 3rem, 4.5rem 4.5rem;
+}
+
+/* Volumetric Concert Spotlights Sweeping Gently from Top Corners */
+.stage-spotlight {
+  position: fixed;
+  top: -15vh;
+  width: 56vw;
+  height: 115vh;
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: screen;
+  opacity: 0.48;
+  will-change: transform, opacity;
+}
+.stage-spotlight.left {
+  left: -12vw;
+  transform-origin: top left;
+  background: conic-gradient(from 108deg at 10% 0%, transparent 0deg, rgba(254, 240, 138, 0.26) 14deg, rgba(245, 158, 11, 0.08) 28deg, transparent 42deg);
+  animation: spotlightSweepL 9s ease-in-out infinite alternate;
+}
+.stage-spotlight.right {
+  right: -12vw;
+  transform-origin: top right;
+  background: conic-gradient(from 210deg at 90% 0%, transparent 0deg, rgba(245, 158, 11, 0.08) 14deg, rgba(254, 240, 138, 0.26) 28deg, transparent 42deg);
+  animation: spotlightSweepR 9.6s ease-in-out infinite alternate;
+}
+@keyframes spotlightSweepL {
+  0%   { transform: rotate(-5deg); opacity: 0.36; }
+  100% { transform: rotate(6deg);  opacity: 0.58; }
+}
+@keyframes spotlightSweepR {
+  0%   { transform: rotate(5deg);  opacity: 0.38; }
+  100% { transform: rotate(-6deg); opacity: 0.58; }
+}
+
+.tet-radial-glow {
+  position: fixed;
+  top: 53%;
+  left: 50%;
+  width: 72vmin;
+  height: 72vmin;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.36) 0%, rgba(245, 158, 11, 0.16) 44%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.stage-floor-glow {
+  position: fixed;
+  bottom: -4vh;
+  left: 15%;
+  right: 15%;
+  height: 16vh;
+  background: radial-gradient(ellipse at 50% 100%, rgba(251, 191, 36, 0.32) 0%, rgba(180, 83, 9, 0.1) 52%, transparent 80%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#fireworksCanvas, #petalsCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#petalsCanvas { z-index: 3; }
+#fireworksCanvas { z-index: 65; }
+
+/* ==================== 2. CORNER BLOSSOMS, LANTERNS & AUSPICIOUS CLOUDS ==================== */
+.tet-corner-art {
+  position: fixed;
+  top: -0.4rem;
+  width: clamp(13rem, 22vw, 25rem);
+  pointer-events: none;
+  z-index: 8;
+  filter: drop-shadow(0 0.85rem 1.4rem rgba(35, 0, 0, 0.6));
+  will-change: transform;
+}
+.tet-corner-art.left {
+  left: -0.4rem;
+  transform-origin: top left;
+  animation: branchSwayL 6.2s ease-in-out infinite;
+}
+.tet-corner-art.right {
+  right: -0.4rem;
+  transform-origin: top right;
+  animation: branchSwayR 6.6s ease-in-out infinite;
+}
+@keyframes branchSwayL {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.6deg); }
+}
+@keyframes branchSwayR {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-1.6deg); }
+}
+
+.stage-bottom-cloud {
+  position: fixed;
+  bottom: -0.6rem;
+  width: clamp(10rem, 15vw, 18rem);
+  pointer-events: none;
+  z-index: 4;
+  translate: var(--slot-tx, 0rem) var(--slot-ty, 0rem);
+  scale: var(--slot-scale, 1);
+  opacity: calc(0.85 * var(--slot-opacity, 1));
+  filter: drop-shadow(0 -0.4rem 1rem rgba(45, 0, 0, 0.55));
+}
+.stage-bottom-cloud.left {
+  left: -0.8rem;
+}
+.stage-bottom-cloud.right {
+  right: -0.8rem;
+  transform: scaleX(-1);
+}
+
+/* Custom Extra Stage Stickers Layer (managed from /admin/media) */
+.custom-stickers-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.custom-stickers-layer.behind { z-index: 4; }
+.custom-stickers-layer.front  { z-index: 18; }
+
+.stage-custom-sticker {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0.7rem 1.3rem rgba(35, 0, 0, 0.52));
+  will-change: transform;
+}
+.stk-anim-float { animation: floatA 4.6s ease-in-out infinite; }
+.stk-anim-sway  { transform-origin: top center; animation: branchSwayL 5.2s ease-in-out infinite; }
+.stk-anim-pulse { animation: stkPulseGlow 2.6s ease-in-out infinite; }
+.stk-anim-spin  { animation: slowSpin 38s linear infinite; }
+@keyframes stkPulseGlow {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0.6rem 1.2rem rgba(35, 0, 0, 0.5)) brightness(1); }
+  50%      { transform: scale(1.06); filter: drop-shadow(0 0 1.8rem rgba(254, 240, 138, 0.75)) brightness(1.14); }
+}
+
+/* ==================== 3. TOP-DOCKED SOFT ROYAL LOGO CANOPY & STAGE PROPORTIONS ==================== */
+.stage-top-logo-dock {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform-origin: top center;
+  translate: calc(-50% + var(--slot-tx, 0rem)) var(--slot-ty, 0rem);
+  scale: var(--slot-scale, 1);
+  opacity: var(--slot-opacity, 1);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  min-width: 14.5rem;
+  padding: 0.55rem 2.3rem 0.68rem;
+  border-radius: 0 0 2.3rem 2.3rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, #ffffff 0%, #fffef7 62%, #fef3c7 100%);
+  border: 0.16rem solid #fde047;
+  border-top: none;
+  box-shadow:
+    0 0.75rem 2.2rem rgba(32, 0, 0, 0.58),
+    0 0 2.4rem rgba(254, 240, 138, 0.36),
+    inset 0 -0.18rem 0.55rem rgba(217, 119, 6, 0.24),
+    inset 0 0 0 0.14rem rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+.stage-top-logo-dock::before,
+.stage-top-logo-dock::after {
+  content: '✦';
+  font-size: 0.85rem;
+  color: #d97706;
+  opacity: 0.85;
+  text-shadow: 0 1px 0 #ffffff;
+}
+.stage-top-logo-img {
+  height: 2.55rem;
+  max-width: 18rem;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0.1rem 0.22rem rgba(15, 23, 42, 0.14));
+}
+
+.stage-main-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+@media (min-width: 1024px) {
+  /* Compact side columns (~18.2vw each) so the Center Lucky Wheel commands the LED stage! */
+  .stage-main-grid {
+    grid-template-columns: minmax(13.5rem, 18.2vw) minmax(0, 1fr) minmax(13.5rem, 18.2vw);
+    gap: 1.15rem;
+  }
+}
+
+/* Soft luminous pearl badge used for logo inside fullscreen Winner Overlays */
+.brand-crest-pill {
+  padding: 0.4rem 1.7rem;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at 50% 25%, #ffffff 0%, #fffdf4 65%, #fef3c7 100%);
+  border: 0.15rem solid #fde047;
+  box-shadow:
+    0 0.55rem 1.5rem rgba(35, 0, 0, 0.55),
+    0 0 1.8rem rgba(254, 240, 138, 0.35),
+    inset 0 -0.14rem 0.4rem rgba(217, 119, 6, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.stage-brand-logo {
+  height: 2.35rem;
+  max-width: 16rem;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Custom Banner Image Mode (Option 1) */
+.title-banner-custom-img {
+  max-height: clamp(6rem, 18vh, 10.6rem);
+  max-width: min(44rem, 52vw);
+  object-fit: contain;
+  filter: drop-shadow(0 0.9rem 1.8rem rgba(35, 0, 0, 0.65));
+}
+.title-banner-custom-img.overview-size {
+  max-height: clamp(7.5rem, 18vh, 13rem);
+  max-width: min(54rem, 78vw);
+}
+
+/* Luxury Royal Imperial Plaque (Option 2 — Default Redesigned Frame) */
+.tet-banner-plaque {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.92) 0%, transparent 55%),
+    linear-gradient(180deg, #fffdf5 0%, #fff1c6 52%, #f8d47c 100%);
+  border: 0.28rem solid #f5b935;
+  border-radius: 1.85rem;
+  box-shadow:
+    0 1.1rem 2.8rem rgba(42, 0, 0, 0.64),
+    0 0 2.8rem rgba(254, 240, 138, 0.42),
+    inset 0 0 0 0.16rem #fffef2,
+    inset 0 0 0 0.36rem #b80d14,
+    inset 0 0 0 0.52rem rgba(245, 185, 53, 0.72),
+    inset 0 0 1.8rem rgba(217, 119, 6, 0.24);
+  position: relative;
+  overflow: visible;
+}
+.tet-banner-plaque::before {
+  content: '';
+  position: absolute;
+  inset: 0.42rem;
+  border-radius: 1.42rem;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 48%, transparent 72%);
+  background-size: 240% 100%;
+  pointer-events: none;
+  opacity: 0.45;
+  animation: plaqueGoldSheen 5.5s ease-in-out infinite;
+}
+@keyframes plaqueGoldSheen {
+  0%, 100% { background-position: 140% 0; }
+  50%      { background-position: -40% 0; }
+}
+
+.banner-top-crest {
+  position: absolute;
+  top: -1.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0.25rem 0.5rem rgba(55, 0, 0, 0.55));
+}
+
+/* 4 Ornate Carved Golden Corner Ornaments inside the Plaque */
+.plaque-corner {
+  position: absolute;
+  width: 1.45rem;
+  height: 1.45rem;
+  pointer-events: none;
+  border-color: #b80d14;
+  border-style: solid;
+  opacity: 0.85;
+}
+.plaque-corner.tl { top: 0.72rem;    left: 0.72rem;  border-width: 0.2rem 0 0 0.2rem; border-top-left-radius: 0.55rem; }
+.plaque-corner.tr { top: 0.72rem;    right: 0.72rem; border-width: 0.2rem 0.2rem 0 0; border-top-right-radius: 0.55rem; }
+.plaque-corner.bl { bottom: 0.72rem; left: 0.72rem;  border-width: 0 0 0.2rem 0.2rem; border-bottom-left-radius: 0.55rem; }
+.plaque-corner.br { bottom: 0.72rem; right: 0.72rem; border-width: 0 0.2rem 0.2rem 0; border-bottom-right-radius: 0.55rem; }
+
+.banner-cloud-ear {
+  position: absolute;
+  top: 50%;
+  width: 5.2rem;
+  pointer-events: none;
+  scale: var(--slot-scale, 1);
+  opacity: var(--slot-opacity, 1);
+  filter: drop-shadow(0 0.35rem 0.65rem rgba(60, 0, 0, 0.45));
+}
+.banner-cloud-ear.left {
+  left: -3.25rem;
+  translate: var(--slot-tx, 0rem) calc(-50% + var(--slot-ty, 0rem));
+  transform: scaleX(-1);
+}
+.banner-cloud-ear.right {
+  right: -3.25rem;
+  translate: var(--slot-tx, 0rem) calc(-50% + var(--slot-ty, 0rem));
+}
+
+.script-flourish {
+  color: #d97706;
+  font-size: 0.9rem;
+  text-shadow: 0 1px 0 #ffffff;
+}
+
+.tet-title-script {
+  font-family: 'Charm', 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  color: #a80a10;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.tet-title-main {
+  font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+  background: linear-gradient(180deg, #ff2a2a 0%, #c80d14 55%, #7c0408 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.05em;
+  filter: drop-shadow(0 0.16rem 0 #fde047) drop-shadow(0 0.32rem 0.55rem rgba(105, 0, 0, 0.32));
+  position: relative;
+}
+
+.tet-subtitle-ribbon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: -1.85rem;
+  margin-top: 0.2rem;
+}
+.tet-subtitle-ribbon-wrap::before,
+.tet-subtitle-ribbon-wrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 2.2rem;
+  height: 1.55rem;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, #a60a10, #630407);
+  border: 0.12rem solid #fde047;
+  z-index: 0;
+}
+.tet-subtitle-ribbon-wrap::before {
+  left: -1.35rem;
+  clip-path: polygon(100% 0, 0 0, 26% 50%, 0 100%, 100% 100%);
+}
+.tet-subtitle-ribbon-wrap::after {
+  right: -1.35rem;
+  clip-path: polygon(0 0, 100% 0, 74% 50%, 100% 100%, 0 100%);
+}
+
+.tet-subtitle-ribbon {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(90deg, #74060a 0%, #cc1018 22%, #ef232c 50%, #cc1018 78%, #74060a 100%);
+  border: 0.18rem solid #fef08a;
+  color: #fffef2;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 0.55rem 1.35rem rgba(50, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ==================== 4. LEFT ROYAL CABINET — CƠ CẤU GIẢI THƯỞNG (GỌN NHỎ, TINH TẾ) ==================== */
+.stage-panel-height {
+  min-height: 19rem;
+  max-height: 54vh;
+  height: 50vh;
+}
+
+.prize-panel-card {
+  background: linear-gradient(180deg, #fffcf2 0%, #fde9bd 65%, #f9d689 100%);
+  border: 0.26rem solid #f5b935;
+  border-radius: 1.6rem;
+  box-shadow:
+    0 1.2rem 2.8rem rgba(40, 0, 0, 0.58),
+    0 0 1.8rem rgba(251, 191, 36, 0.22),
+    inset 0 0 0 0.16rem #b45309;
+  color: var(--tet-brown);
+}
+
+.prize-panel-header {
+  background: linear-gradient(90deg, #eab308 0%, #fef08a 50%, #eab308 100%);
+  border-bottom: 0.16rem solid #b45309;
+  color: #6b0f0a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.prize-panel-footer {
+  background: linear-gradient(90deg, rgba(245, 185, 53, 0.45), rgba(254, 240, 138, 0.7), rgba(245, 185, 53, 0.45));
+  border-top: 0.12rem solid rgba(180, 83, 9, 0.45);
+}
+
+.prize-item-row {
+  background: linear-gradient(105deg, #8f090e 0%, #c81219 58%, #a30c12 100%);
+  border: 0.16rem solid #f5b935;
+  border-radius: 1.1rem;
+  color: #fff8ea;
+  box-shadow: 0 0.4rem 0.95rem rgba(80, 5, 5, 0.28);
+  transition: transform 0.26s cubic-bezier(.2, 1.2, .3, 1), box-shadow 0.26s ease, border-color 0.26s ease;
+  position: relative;
+}
+
+.prize-thumb-box {
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #fef3c7 68%, #fde68a 100%);
+  border: 0.14rem solid #fde047;
+  box-shadow: inset 0 0 0.6rem rgba(217, 119, 6, 0.28), 0 0.25rem 0.6rem rgba(45, 0, 0, 0.3);
+}
+
+.tier-rank-tag {
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(69, 10, 10, 0.55);
+  border: 1px solid rgba(254, 240, 138, 0.45);
+  color: #fde68a;
+}
+
+.tier-live-pill {
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: #fef08a;
+  color: #880808;
+  box-shadow: 0 0 0.7rem rgba(254, 240, 138, 0.95);
+  animation: livePulse 1.2s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.07); }
+}
+
+.prize-item-row.active-tier {
+  background: linear-gradient(105deg, #c2410c 0%, #ea580c 45%, #d97706 100%);
+  border-color: #fffef0;
+  box-shadow:
+    0 0 0 0.22rem rgba(254, 240, 138, 0.92),
+    0 0.75rem 1.8rem rgba(180, 20, 10, 0.6);
+  transform: scale(1.035);
+  z-index: 2;
+}
+.prize-item-row.active-tier .tier-live-pill {
+  display: inline-block;
+}
+
+/* ==================== 5. CENTER WHEEL ARENA, ĐÔNG SƠN HALO & PODIUM ==================== */
+.wheel-stage-arena {
+  position: relative;
+}
+
+/* Proportional Hero Wheel Sizing: larger centerpiece across 768p, 1080p, 2K, and 4K LED Walls! */
+.lucky-wheel-canvas {
+  width: clamp(22rem, 59vmin, 78vmin);
+  height: clamp(22rem, 59vmin, 78vmin);
+  filter: drop-shadow(0 1.4rem 2.6rem rgba(28, 0, 0, 0.78));
+}
+
+.wheel-dongson-halo {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: clamp(26rem, 70vmin, 92vmin);
+  height: clamp(26rem, 70vmin, 92vmin);
+  translate: calc(-50% + var(--slot-tx, 0rem)) calc(-50% + var(--slot-ty, 0rem));
+  scale: var(--slot-scale, 1);
+  opacity: calc(0.78 * var(--slot-opacity, 1));
+  z-index: 1;
+  animation: haloSlowRotate 55s linear infinite;
+}
+@keyframes haloSlowRotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.wheel-spin-aura {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: clamp(23rem, 62vmin, 84vmin);
+  height: clamp(23rem, 62vmin, 84vmin);
+  transform: translate(-50%, -50%) scale(0.96);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.52) 0%, rgba(245, 158, 11, 0.28) 54%, transparent 74%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: 2;
+}
+.wheel-spin-aura.is-active {
+  opacity: 1;
+  animation: spinAuraPulse 0.75s ease-in-out infinite alternate;
+}
+@keyframes spinAuraPulse {
+  0%   { transform: translate(-50%, -50%) scale(0.97); filter: brightness(1); }
+  100% { transform: translate(-50%, -50%) scale(1.06); filter: brightness(1.35); }
+}
+
+/* Floating 3D Tet Treasures */
+.floating-decor-item {
+  position: absolute;
+  pointer-events: none;
+  z-index: 15;
+  filter: drop-shadow(0 0.65rem 1rem rgba(40, 0, 0, 0.52));
+  will-change: transform;
+}
+.float-a { animation: floatA 4.2s ease-in-out infinite; }
+.float-b { animation: floatB 5.1s ease-in-out infinite; }
+.float-c { animation: floatC 4.7s ease-in-out infinite; }
+@keyframes floatA {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-9deg); }
+  50%      { transform: translate3d(0, -0.8rem, 0) rotate(7deg); }
+}
+@keyframes floatB {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(11deg); }
+  50%      { transform: translate3d(0, 0.75rem, 0) rotate(-6deg); }
+}
+@keyframes floatC {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-5deg) scale(1); }
+  50%      { transform: translate3d(0.3rem, -0.7rem, 0) rotate(8deg) scale(1.07); }
+}
+
+/* Electronic Rolling Ticker Drum */
+.rolling-ticker-box {
+  border-radius: 1.35rem;
+  background: linear-gradient(180deg, rgba(69, 4, 8, 0.97) 0%, rgba(120, 10, 16, 0.97) 100%);
+  border: 0.26rem solid #fef08a;
+  box-shadow:
+    0 0 3.2rem rgba(254, 240, 138, 0.95),
+    0 1.2rem 2.6rem rgba(0, 0, 0, 0.75),
+    inset 0 0 1.2rem rgba(251, 191, 36, 0.35);
+  min-width: 17.5rem;
+}
+
+/* Mascot Stage Anchor & Floor Shadow (Positioned beside left base of Slot Machine like reference!) */
+.mascot-stage-anchor {
+  position: absolute;
+  left: -7.8rem;
+  bottom: -0.2rem;
+  z-index: 25;
+  translate: var(--slot-tx, 0rem) var(--slot-ty, 0rem);
+  scale: var(--slot-scale, 1);
+  opacity: var(--slot-opacity, 1);
+}
+.mascot-float {
+  will-change: transform;
+  filter: drop-shadow(0 0.9rem 1.4rem rgba(30, 0, 0, 0.65));
+  animation: mascotFloat 3.2s ease-in-out infinite;
+}
+.mascot-floor-shadow {
+  width: 6.8rem;
+  height: 1rem;
+  margin-top: -0.35rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(25, 0, 0, 0.6) 0%, transparent 72%);
+}
+@keyframes mascotFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
+  50%      { transform: translate3d(0, -0.7rem, 0) rotate(2.2deg); }
+}
+.mascot-gold-circle {
+  border-radius: 9999px;
+  border: 0.28rem solid #fde047;
+  box-shadow: 0 0 0 0.2rem #b45309, 0 0.9rem 1.8rem rgba(50, 0, 0, 0.6);
+  object-fit: cover !important;
+  aspect-ratio: 1 / 1;
+}
+
+/* 3D Golden Podium & QUAY NGAY Button with Shimmer Sweep */
+.pedestal-ribbon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pedestal-ribbon-wrap::before,
+.pedestal-ribbon-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: 0.35rem;
+  width: 4.2rem;
+  height: 2.6rem;
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #b45309 100%);
+  border: 0.14rem solid #fffbeb;
+  box-shadow: 0 0.5rem 1rem rgba(40, 0, 0, 0.5);
+  z-index: 1;
+}
+.pedestal-ribbon-wrap::before {
+  left: -2.5rem;
+  clip-path: polygon(100% 0, 0 0, 24% 50%, 0 100%, 100% 100%);
+}
+.pedestal-ribbon-wrap::after {
+  right: -2.5rem;
+  clip-path: polygon(0 0, 100% 0, 76% 50%, 100% 100%, 0 100%);
+}
+
+.gold-pedestal {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, #fffbeb 0%, #fcd34d 26%, #f59e0b 62%, #92400e 100%);
+  border: 0.22rem solid #fffef0;
+  border-radius: 1.3rem;
+  box-shadow:
+    0 1rem 2.2rem rgba(30, 0, 0, 0.68),
+    0 0 1.6rem rgba(251, 191, 36, 0.35),
+    inset 0 0.2rem 0.5rem rgba(255, 255, 255, 0.85);
+}
+
+.btn-quay-ngay {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ff453a 0%, #d70f17 54%, #820509 100%);
+  border: 0.2rem solid #fef08a;
+  color: #fffef5;
+  text-shadow: 0 0.15rem 0.35rem rgba(70, 0, 0, 0.85);
+  box-shadow:
+    0 0.5rem 1.4rem rgba(80, 0, 0, 0.6),
+    inset 0 0.15rem 0.4rem rgba(255, 235, 180, 0.55);
+  transition: transform 0.18s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-quay-ngay:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.48) 50%, transparent 100%);
+  animation: btnShineSweep 3.2s ease-in-out infinite;
+}
+@keyframes btnShineSweep {
+  0%   { left: -120%; }
+  45%, 100% { left: 165%; }
+}
+
+/* ==========================================================================
+   5B. 3D ROYAL 6-DIGIT SLOT MACHINE ("★ QUAY SỐ MAY MẮN ★")
+   ========================================================================== */
+.slot-machine-arena {
+  padding: 0.4rem 2.5rem 0.4rem 1.5rem;
+}
+
+.slot-machine-3d {
+  position: relative;
+  filter: drop-shadow(0 1.4rem 2.6rem rgba(25, 0, 0, 0.72));
+  transition: transform 0.25s ease;
+}
+
+.slot-machine-3d.is-jackpot-boom {
+  animation: slotJackpotBounce 0.65s cubic-bezier(.22, 1.35, .36, 1);
+}
+@keyframes slotJackpotBounce {
+  0%   { transform: scale(1); filter: drop-shadow(0 1.4rem 2.6rem rgba(25, 0, 0, 0.72)) brightness(1); }
+  28%  { transform: scale(1.045); filter: drop-shadow(0 0 3.8rem rgba(254, 240, 138, 0.98)) brightness(1.18); }
+  65%  { transform: scale(0.99); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 2.8rem rgba(251, 191, 36, 0.75)) brightness(1.06); }
+}
+
+/* 1. Top 3D Golden Crown */
+.slot-crown-crest {
+  margin-bottom: -0.65rem;
+  z-index: 6;
+  filter: drop-shadow(0 0.35rem 0.65rem rgba(50, 0, 0, 0.55));
+}
+.slot-crown-svg {
+  width: 5.8rem;
+  height: 3.15rem;
+}
+
+/* 2. Curved Royal Arch Header ("★ QUAY SỐ MAY MẮN ★") */
+.slot-arch-header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: -0.75rem;
+}
+
+.slot-arch-plaque {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.65rem 2.6rem 0.8rem;
+  border-radius: 50% 50% 1.15rem 1.15rem / 72% 72% 1rem 1rem;
+  background:
+    radial-gradient(ellipse at 50% 15%, #ff4d4d 0%, #d40d15 52%, #85050a 100%);
+  border: 0.28rem solid #fbbf24;
+  box-shadow:
+    0 0.5rem 1.3rem rgba(35, 0, 0, 0.58),
+    inset 0 0 0 0.14rem #fffef2,
+    inset 0 -0.25rem 0.6rem rgba(65, 0, 0, 0.55);
+}
+
+.slot-arch-title {
+  font-size: clamp(1.25rem, 2.05vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #fff6cc 48%, #fcd34d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.14rem 0 #6e0407) drop-shadow(0 0.25rem 0.45rem rgba(35, 0, 0, 0.55));
+}
+
+.slot-arch-star {
+  color: #fde047;
+  font-size: 1.25rem;
+  filter: drop-shadow(0 0.12rem 0 #7c2d12) drop-shadow(0 0 0.5rem rgba(254, 240, 138, 0.75));
+}
+
+.slot-shoulder-ear {
+  width: 2.5rem;
+  height: 2.2rem;
+  background: linear-gradient(180deg, #f42a32 0%, #a5080e 100%);
+  border: 0.22rem solid #fbbf24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.1rem;
+  box-shadow: inset 0 0.15rem 0.3rem rgba(255, 255, 255, 0.35);
+}
+.slot-shoulder-ear.left {
+  border-radius: 1.2rem 0.4rem 0 0.6rem;
+  margin-right: -0.55rem;
+}
+.slot-shoulder-ear.right {
+  border-radius: 0.4rem 1.2rem 0.6rem 0;
+  margin-left: -0.55rem;
+}
+
+/* 3. Main 3D Red-Lacquer & Gold Cabinet Body */
+.slot-body-cabinet {
+  position: relative;
+  z-index: 4;
+  width: clamp(24.5rem, 45vw, 41rem);
+  padding: 0.7rem 1.15rem 0.75rem;
+  border-radius: 2rem;
+  background:
+    linear-gradient(180deg, #ff453e 0%, #e1141c 18%, #b80a11 78%, #6d0307 100%);
+  border: 0.3rem solid #fbbf24;
+  box-shadow:
+    0 1rem 2.2rem rgba(30, 0, 0, 0.65),
+    inset 0 0.22rem 0.35rem rgba(255, 215, 215, 0.55),
+    inset 0 -0.35rem 0.65rem rgba(55, 0, 0, 0.65),
+    inset 0 0 0 0.14rem rgba(255, 251, 235, 0.55);
+}
+
+/* Chasing Glowing Marquee Bulbs */
+.slot-marquee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.1rem 0.9rem;
+}
+.slot-marquee-row.top {
+  margin-bottom: 0.52rem;
+}
+.slot-marquee-row.bottom {
+  margin-top: 0.52rem;
+}
+
+.slot-bulb {
+  width: 0.78rem;
+  height: 0.78rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 38% 35%, #ffffff 0%, #fef08a 52%, #f59e0b 100%);
+  border: 1.5px solid #b45309;
+  box-shadow: 0 0 0.65rem rgba(254, 240, 138, 0.95), 0 0 1.2rem rgba(245, 158, 11, 0.65);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.slot-bulb.is-dim {
+  opacity: 0.42;
+  transform: scale(0.86);
+  box-shadow: none;
+}
+.slot-bulb.is-center-spark {
+  width: 0.96rem;
+  height: 0.96rem;
+  box-shadow: 0 0 1.1rem #ffffff, 0 0 1.8rem #fde047;
+}
+.slot-machine-3d.is-jackpot-boom .slot-bulb {
+  opacity: 1 !important;
+  transform: scale(1.18) !important;
+  box-shadow: 0 0 1.1rem #ffffff, 0 0 2rem #fde047 !important;
+}
+
+/* Recessed Metallic Gold Drum Window */
+.slot-drum-bezel {
+  position: relative;
+  padding: 0.48rem 0.58rem;
+  border-radius: 1.35rem;
+  background: linear-gradient(180deg, #92400e 0%, #fbbf24 22%, #fef08a 50%, #d97706 80%, #78350f 100%);
+  border: 0.16rem solid #fffef0;
+  box-shadow:
+    inset 0 0.35rem 0.85rem rgba(45, 10, 0, 0.72),
+    0 0.25rem 0.6rem rgba(50, 0, 0, 0.45);
+}
+
+/* Left & Right Golden Payline Triangle Pointers */
+.slot-payline-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.35rem;
+  height: 1.7rem;
+  z-index: 12;
+  background: linear-gradient(180deg, #fffef5 0%, #fde047 48%, #d97706 100%);
+  filter: drop-shadow(0 0.15rem 0.3rem rgba(45, 0, 0, 0.65));
+}
+.slot-payline-arrow.left {
+  left: -0.15rem;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.slot-payline-arrow.right {
+  right: -0.15rem;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+/* 6 Cylindrical Ivory-Cream Digit Reels */
+.slot-reels-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.32rem;
+  height: clamp(8.8rem, 20.5vh, 12.6rem);
+  border-radius: 1rem;
+  padding: 0.22rem;
+  background: linear-gradient(180deg, #3b1304 0%, #78350f 50%, #3b1304 100%);
+  overflow: hidden;
+}
+
+.slot-reel-col {
+  position: relative;
+  height: 100%;
+  border-radius: 0.72rem;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #c5a478 0%,
+    #f2e2c6 14%,
+    #fffaf0 32%,
+    #ffffff 50%,
+    #fff9ec 68%,
+    #eedbc0 86%,
+    #bc996b 100%
+  );
+  border: 0.12rem solid rgba(217, 119, 6, 0.65);
+  box-shadow: inset 0 0 0.45rem rgba(120, 53, 15, 0.28);
+}
+
+/* Traditional Auspicious Wave-Scale Watermark on Ivory Reels (like reference photo!) */
+.slot-reel-wave-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle at 50% 100%, transparent 0.55rem, #d9a05b 0.58rem, #d9a05b 0.66rem, transparent 0.7rem),
+    radial-gradient(circle at 0% 100%, transparent 0.55rem, #d9a05b 0.58rem, #d9a05b 0.66rem, transparent 0.7rem),
+    radial-gradient(circle at 100% 100%, transparent 0.55rem, #d9a05b 0.58rem, #d9a05b 0.66rem, transparent 0.7rem);
+  background-size: 1.6rem 0.95rem;
+  background-position: center bottom;
+}
+
+.slot-reel-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.slot-reel-strip {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.slot-reel-col.is-spinning .slot-digit-glyph {
+  filter: blur(1.1px) drop-shadow(0 0.22rem 0.15rem rgba(185, 14, 20, 0.35));
+  transform: scaleY(1.08);
+}
+
+.slot-reel-cell {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Bold 3D Glossy Crimson-Red Digits */
+.slot-digit-glyph {
+  font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(3.3rem, 5.4vw, 5.1rem);
+  line-height: 1;
+  background: linear-gradient(180deg, #ff2e2e 0%, #d80d15 55%, #8f0409 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 0.12rem 0 #6b0307)
+    drop-shadow(0 0.22rem 0.32rem rgba(90, 20, 0, 0.34));
+  transition: transform 0.2s cubic-bezier(.2, 1.4, .3, 1);
+  user-select: none;
+}
+
+/* 3D Cylindrical Top/Bottom Barrel Shading Overlay */
+.slot-reel-cylinder-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    180deg,
+    rgba(72, 32, 6, 0.44) 0%,
+    rgba(120, 58, 12, 0.12) 17%,
+    rgba(255, 255, 255, 0.22) 44%,
+    transparent 56%,
+    rgba(120, 58, 12, 0.14) 83%,
+    rgba(72, 32, 6, 0.48) 100%
+  );
+}
+
+/* Golden Flash Wave When Individual Reel Locks In */
+.slot-reel-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(253, 224, 71, 0.72) 55%, transparent 90%);
+}
+.slot-reel-col.is-locked {
+  border-color: #f59e0b;
+  box-shadow: inset 0 0 0 0.14rem #fde047, 0 0 1.1rem rgba(253, 224, 71, 0.85);
+}
+.slot-reel-col.is-locked .slot-digit-glyph {
+  animation: digitLockPop 0.34s cubic-bezier(.2, 1.5, .35, 1);
+}
+.slot-reel-col.is-locked .slot-reel-flash {
+  animation: reelFlashBurst 0.48s ease-out forwards;
+}
+@keyframes digitLockPop {
+  0%   { transform: scale(1.26); }
+  65%  { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+@keyframes reelFlashBurst {
+  0%   { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* 4. 3D Mechanical Golden Pull Lever on Right Side */
+.slot-lever-assembly {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  margin-left: -0.25rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+}
+.slot-lever-assembly:disabled {
+  cursor: default;
+}
+
+.slot-lever-mount-inner {
+  width: 1.15rem;
+  height: 5.4rem;
+  border-radius: 0 0.85rem 0.85rem 0;
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 48%, #92400e 100%);
+  border: 0.16rem solid #fffef0;
+  border-left: none;
+  box-shadow: 0.3rem 0.4rem 0.9rem rgba(30, 0, 0, 0.55);
+}
+.slot-lever-mount-outer {
+  width: 1.35rem;
+  height: 3.1rem;
+  margin-left: -0.12rem;
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: linear-gradient(180deg, #fde047 0%, #d97706 60%, #78350f 100%);
+  border: 0.14rem solid #fef3c7;
+  border-left: none;
+  box-shadow: 0.3rem 0.4rem 0.8rem rgba(30, 0, 0, 0.5);
+}
+
+.slot-lever-pivot {
+  position: absolute;
+  left: 1.55rem;
+  bottom: 1.45rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  transform-origin: center center;
+  transform: rotate(14deg);
+  transition: transform 0.24s cubic-bezier(.35, 1.4, .45, 1);
+}
+
+.slot-lever-shaft {
+  position: absolute;
+  bottom: 0.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0.78rem;
+  height: 5.8rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #92400e 0%, #fef08a 42%, #f59e0b 75%, #78350f 100%);
+  border: 0.1rem solid #fffbeb;
+  box-shadow: 0.25rem 0.35rem 0.7rem rgba(25, 0, 0, 0.55);
+  transition: height 0.22s ease;
+}
+
+.slot-lever-knob {
+  position: absolute;
+  top: -1.45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 34% 30%, #ffffff 0%, #ff8a8a 14%, #ef1822 48%, #880409 88%, #4c0205 100%);
+  border: 0.14rem solid rgba(255, 240, 200, 0.85);
+  box-shadow:
+    0 0.45rem 0.95rem rgba(30, 0, 0, 0.65),
+    inset -0.2rem -0.25rem 0.5rem rgba(50, 0, 0, 0.55);
+}
+
+/* Pull Lever Down & Spring Back Animation */
+.slot-lever-assembly.is-pulled .slot-lever-pivot {
+  animation: leverPullAction 0.56s cubic-bezier(.25, .9, .35, 1.28);
+}
+@keyframes leverPullAction {
+  0%   { transform: rotate(14deg) scaleY(1); }
+  42%  { transform: rotate(122deg) scaleY(0.78); }
+  75%  { transform: rotate(6deg) scaleY(1.03); }
+  100% { transform: rotate(14deg) scaleY(1); }
+}
+
+.slot-lever-sparks {
+  position: absolute;
+  right: -2.1rem;
+  top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  pointer-events: none;
+}
+.slot-lever-sparks i {
+  display: block;
+  width: 1.2rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fef08a, #f59e0b);
+  box-shadow: 0 0 0.5rem rgba(254, 240, 138, 0.8);
+  transform: rotate(-18deg);
+}
+.slot-lever-sparks i:last-child {
+  width: 0.95rem;
+  transform: rotate(8deg);
+}
+
+/* 5. 3D Console Deck Base & Pill Spin Button ("▶ QUAY THƯỞNG") */
+.slot-console-base {
+  position: relative;
+  z-index: 5;
+  margin-top: -0.55rem;
+  width: clamp(25.5rem, 47vw, 42.8rem);
+  padding: 0.65rem 1.8rem 0.8rem;
+  border-radius: 1.4rem 1.4rem 2.2rem 2.2rem;
+  background:
+    linear-gradient(180deg, #f1222a 0%, #b80a11 52%, #6d0307 100%);
+  border: 0.26rem solid #fbbf24;
+  box-shadow:
+    0 1.2rem 2.4rem rgba(25, 0, 0, 0.72),
+    inset 0 0.22rem 0.35rem rgba(255, 220, 200, 0.48),
+    inset 0 -0.28rem 0.5rem rgba(45, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-deck-coin {
+  position: absolute;
+  top: 0.45rem;
+  width: 2.3rem;
+  height: 0.62rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b45309, #fef08a, #f59e0b);
+  border: 1.5px solid #fffef0;
+  box-shadow: 0 0.2rem 0.4rem rgba(40, 0, 0, 0.5);
+}
+.slot-deck-coin.left  { left: 1.8rem; }
+.slot-deck-coin.right { right: 1.8rem; }
+
+.slot-spin-bezel {
+  padding: 0.34rem 0.42rem;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fffef2 0%, #fde047 28%, #f59e0b 68%, #92400e 100%);
+  border: 0.16rem solid #ffffff;
+  box-shadow:
+    0 0.65rem 1.5rem rgba(35, 0, 0, 0.62),
+    0 0 1.6rem rgba(253, 224, 71, 0.4);
+}
+
+.slot-spin-pill-btn {
+  position: relative;
+  overflow: hidden;
+  min-width: clamp(14.5rem, 22vw, 19.5rem);
+  padding: 0.55rem 2.2rem;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ff4d42 0%, #dc1018 52%, #8c050a 100%);
+  border: 0.18rem solid #fef08a;
+  color: #fffef5;
+  font-size: clamp(1.2rem, 1.85vw, 1.65rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0.15rem 0.3rem rgba(65, 0, 0, 0.85);
+  box-shadow:
+    inset 0 0.22rem 0.4rem rgba(255, 240, 220, 0.58),
+    inset 0 -0.25rem 0.45rem rgba(60, 0, 0, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.18s ease, opacity 0.2s ease;
+}
+.slot-spin-pill-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.08);
+}
+.slot-spin-pill-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+.slot-spin-pill-btn:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+  filter: saturate(0.75);
+}
+.slot-spin-pill-btn:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.46) 50%, transparent 100%);
+  animation: btnShineSweep 3.2s ease-in-out infinite;
+}
+
+.slot-play-triangle {
+  width: 1.15rem;
+  height: 1.25rem;
+  display: inline-block;
+  background: linear-gradient(180deg, #fffef5 0%, #fde047 50%, #f59e0b 100%);
+  clip-path: polygon(10% 4%, 96% 50%, 10% 96%);
+  filter: drop-shadow(0 0.12rem 0.2rem rgba(65, 0, 0, 0.65));
+  flex-shrink: 0;
+}
+.btn-quay-ngay:hover:not(:disabled) {
+  transform: scale(1.045);
+  filter: brightness(1.1);
+  box-shadow:
+    0 0 2.2rem rgba(254, 240, 138, 0.9),
+    0 0.9rem 1.9rem rgba(80, 0, 0, 0.65);
+}
+.btn-quay-ngay:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+/* ==================== 6. RIGHT IMPERIAL SCROLL — BẢNG VÀNG TRÚNG GIẢI ==================== */
+.tet-scroll-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.tet-scroll-rod {
+  height: 1.08rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff5252 0%, #b91c1c 48%, #580606 100%);
+  border: 0.14rem solid #fcd34d;
+  box-shadow: 0 0.4rem 0.9rem rgba(35, 0, 0, 0.6);
+  position: relative;
+  z-index: 3;
+}
+.tet-scroll-rod::before,
+.tet-scroll-rod::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.92rem;
+  height: 0.92rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffef0, #f59e0b 60%, #78350f 100%);
+  border: 0.1rem solid #fef08a;
+  box-shadow: 0 0.2rem 0.45rem rgba(0, 0, 0, 0.45);
+}
+.tet-scroll-rod::before { left: -0.46rem; }
+.tet-scroll-rod::after  { right: -0.46rem; }
+
+.scroll-tassel {
+  position: absolute;
+  top: 0.8rem;
+  width: 0.26rem;
+  height: 1.9rem;
+  border-radius: 0 0 0.25rem 0.25rem;
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 45%, #d97706 100%);
+  box-shadow: 0 0.2rem 0.4rem rgba(45, 0, 0, 0.4);
+  pointer-events: none;
+}
+.scroll-tassel.left  { left: 0.22rem; transform-origin: top center; animation: branchSwayL 4s ease-in-out infinite; }
+.scroll-tassel.right { right: 0.22rem; transform-origin: top center; animation: branchSwayR 4.3s ease-in-out infinite; }
+
+.tet-scroll-paper {
+  margin: -0.3rem 0.55rem;
+  padding: 0.75rem 0.65rem;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.65), transparent 70%),
+    linear-gradient(180deg, #fffaf0 0%, #fde9b9 65%, #fad992 100%);
+  border-left: 0.2rem solid #d99426;
+  border-right: 0.2rem solid #d99426;
+  box-shadow:
+    inset 0 0.6rem 1.1rem rgba(140, 60, 0, 0.16),
+    inset 0 -0.6rem 1.1rem rgba(140, 60, 0, 0.12),
+    0 0.9rem 2rem rgba(40, 0, 0, 0.52);
+  color: #6b1508;
+}
+
+.winner-scroll-item {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(254, 243, 199, 0.92) 100%);
+  border: 0.11rem solid rgba(217, 119, 6, 0.55);
+  border-radius: 0.85rem;
+  box-shadow: 0 0.22rem 0.55rem rgba(120, 45, 0, 0.12);
+  transition: transform 0.2s ease;
+}
+.winner-scroll-item.is-newest {
+  background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.55), 0 0.35rem 0.8rem rgba(185, 28, 28, 0.2);
+}
+
+/* ==================== 7. VIEW 1: 4 GRAND OVERVIEW PODIUMS ==================== */
+.overview-podium-card {
+  transition: transform 0.3s ease;
+}
+.overview-podium-card:hover {
+  transform: translateY(-0.4rem);
+}
+
+.overview-rank-pill {
+  padding: 0.28rem 1rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7f1d1d, #b91c1c, #7f1d1d);
+  border: 0.14rem solid #fde047;
+  color: #fef08a;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0.35rem 0.85rem rgba(40, 0, 0, 0.45);
+}
+.overview-podium-card.is-grand-prize .overview-rank-pill {
+  background: linear-gradient(90deg, #d97706, #fde047, #d97706);
+  color: #7f1d1d;
+  border-color: #ffffff;
+  box-shadow: 0 0 1.4rem rgba(254, 240, 138, 0.85);
+}
+
+.overview-item-halo {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 13.5rem;
+  height: 13.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.5) 0%, rgba(245, 158, 11, 0.16) 55%, transparent 74%);
+  pointer-events: none;
+}
+.overview-podium-card.is-grand-prize .overview-item-halo {
+  width: 16rem;
+  height: 16rem;
+  background: radial-gradient(circle, rgba(255, 254, 240, 0.72) 0%, rgba(251, 191, 36, 0.32) 52%, transparent 75%);
+}
+
+.overview-prize-img {
+  filter: drop-shadow(0 1rem 1.4rem rgba(35, 0, 0, 0.62));
+  animation: gentlePrizeFloat 3.8s ease-in-out infinite;
+}
+@keyframes gentlePrizeFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-0.45rem); }
+}
+
+.royal-stage-podium {
+  position: relative;
+  z-index: 20;
+}
+.podium-top-lip {
+  height: 1.1rem;
+  margin: 0 0.6rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b45309 0%, #fef08a 30%, #fffef5 50%, #fef08a 70%, #b45309 100%);
+  border: 0.14rem solid #fffbeb;
+  box-shadow: 0 0.35rem 0.8rem rgba(40, 0, 0, 0.45);
+}
+.podium-body {
+  margin-top: -0.35rem;
+  border-radius: 1.35rem;
+  background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 45%, #92400e 100%);
+  border: 0.2rem solid #fef08a;
+  box-shadow:
+    0 1.2rem 2.4rem rgba(30, 0, 0, 0.65),
+    inset 0 0.2rem 0.5rem rgba(255, 255, 255, 0.65);
+}
+
+/* ==================== 8. WINNER REVEAL OVERLAYS (MAJOR & 10 EXPLODING CHESTS) ==================== */
+.stage-overlay-backdrop {
+  background: radial-gradient(ellipse at 50% 42%, rgba(136, 12, 18, 0.94) 0%, rgba(45, 2, 5, 0.97) 100%);
+  backdrop-filter: blur(12px);
+}
+
+.overlay-godrays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(254, 240, 138, 0.09) 0deg 10deg,
+    transparent 10deg 22deg
+  );
+  animation: godraySpin 38s linear infinite;
+}
+@keyframes godraySpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.stage-overlay-scroll-height {
+  min-height: 29rem;
+  max-height: 76vh;
+  height: 70vh;
+}
+
+.mj-hero-title {
+  background: linear-gradient(180deg, #ffffff 0%, #fef08a 42%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.26rem 0 #7f1d1d) drop-shadow(0 0.6rem 1.4rem rgba(0, 0, 0, 0.55));
+}
+
+.ornate-frame {
+  background: linear-gradient(180deg, #fffdf4 0%, #fde7b6 100%);
+  border: 0.34rem solid #f5b935;
+  border-radius: 1.9rem;
+  box-shadow:
+    0 1.6rem 3.8rem rgba(20, 0, 0, 0.72),
+    0 0 2.5rem rgba(251, 191, 36, 0.28),
+    inset 0 0 0 0.26rem #b91c1c,
+    inset 0 0 0 0.52rem #fcd34d;
+  position: relative;
+}
+
+.sunburst-spin {
+  background: repeating-conic-gradient(from 0deg, rgba(245, 158, 11, 0.28) 0deg 12deg, rgba(255, 255, 255, 0) 12deg 24deg);
+  will-change: transform;
+  animation: slowSpin 20s linear infinite;
+}
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.congrats-cloud-ribbon {
+  background: linear-gradient(90deg, #0f5e5e 0%, #1d9a96 50%, #0f5e5e 100%);
+  border: 0.22rem solid #fef08a;
+  color: #fffef5;
+  text-shadow: 0 2px 4px rgba(0, 35, 35, 0.65);
+  box-shadow: 0 0.6rem 1.5rem rgba(0, 30, 30, 0.5);
+}
+
+.winner-red-plaque {
+  background: linear-gradient(180deg, #e31b23 0%, #a50a11 65%, #6e0408 100%);
+  border: 0.3rem solid #fef08a;
+  border-radius: 1.8rem;
+  box-shadow:
+    0 1.3rem 3rem rgba(30, 0, 0, 0.68),
+    0 0 2.2rem rgba(254, 240, 138, 0.3),
+    inset 0 0 0 0.22rem #f59e0b;
+}
+
+.mj-emp-id-display {
+  display: inline-block;
+  padding: 0.35rem 1.6rem;
+  border-radius: 1.1rem;
+  background: rgba(55, 3, 6, 0.72);
+  border: 0.16rem solid rgba(254, 240, 138, 0.75);
+  box-shadow: inset 0 0.2rem 0.8rem rgba(0, 0, 0, 0.55), 0 0 1.6rem rgba(254, 240, 138, 0.35);
+  text-shadow: 0 0 1.1rem rgba(254, 240, 138, 0.8);
+}
+
+/* ==================== 9. 10 HÒM LỘC NỔ TUNG (GIẢI THỌ - KHUYẾN KHÍCH) ==================== */
+.chest-slot {
+  position: relative;
+  border-radius: 1.1rem;
+  overflow: visible;
+  will-change: transform;
+}
+
+.chest-sealed-box {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(251, 191, 36, 0.24), transparent 68%),
+    linear-gradient(160deg, #b91c1c 0%, #7f1d1d 55%, #450a0a 100%);
+  border: 0.18rem solid #f59e0b;
+  border-radius: 1.1rem;
+  box-shadow:
+    0 0.6rem 1.4rem rgba(75, 8, 8, 0.4),
+    inset 0 0 1.1rem rgba(254, 240, 138, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.chest-lid {
+  transition: transform 0.32s cubic-bezier(.15, .9, .3, 1), opacity 0.28s ease;
+  transform-origin: center bottom;
+}
+
+.chest-slot.is-shaking .chest-sealed-box {
+  border-color: #fffef0;
+  box-shadow:
+    0 0 2rem rgba(254, 240, 138, 0.98),
+    0 0 3.5rem rgba(245, 158, 11, 0.72);
+  animation: chestShake 0.1s ease-in-out infinite;
+}
+@keyframes chestShake {
+  0%   { transform: translate3d(-3px, 1px, 0) rotate(-3deg) scale(1.04); }
+  25%  { transform: translate3d(3px, -2px, 0) rotate(3.5deg) scale(1.07); }
+  50%  { transform: translate3d(-4px, -1px, 0) rotate(-3.5deg) scale(1.09); }
+  75%  { transform: translate3d(3px, 2px, 0) rotate(3deg) scale(1.06); }
+  100% { transform: translate3d(-2px, 0px, 0) rotate(-2deg) scale(1.05); }
+}
+
+.chest-slot.is-exploding .chest-sealed-box {
+  animation: chestBurstOut 0.36s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+.chest-slot.is-exploding .chest-lid {
+  transform: translate3d(0, -3.2rem, 0) rotate(-18deg) scale(1.18);
+  opacity: 0;
+}
+@keyframes chestBurstOut {
+  0%   { transform: scale(1.08); opacity: 1; filter: brightness(1.8); }
+  50%  { transform: scale(1.28); opacity: 0.75; filter: brightness(2.6); }
+  100% { transform: scale(1.44); opacity: 0; filter: brightness(3); }
+}
+
+.burst-ring {
+  position: absolute;
+  inset: -0.45rem;
+  border-radius: 1.4rem;
+  border: 0.28rem solid #fef08a;
+  pointer-events: none;
+  opacity: 0;
+}
+.chest-slot.is-exploding .burst-ring {
+  animation: ringExpand 0.46s ease-out forwards;
+}
+@keyframes ringExpand {
+  0%   { transform: scale(0.75); opacity: 1; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+.kk-revealed-card {
+  background: linear-gradient(145deg, #ffffff 0%, #fff4d2 62%, #fde69e 100%);
+  border: 0.16rem solid #d97706;
+  border-radius: 1.1rem;
+  box-shadow:
+    0 0.6rem 1.4rem rgba(120, 40, 0, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  animation: winnerSpringIn 0.44s cubic-bezier(.2, 1.35, .36, 1) forwards;
+}
+@keyframes winnerSpringIn {
+  0%   { opacity: 0; transform: scale(0.68) translate3d(0, 0.9rem, 0); }
+  100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+
+.kk-gift-noodle {
+  background: linear-gradient(90deg, #fef3c7, #fde68a);
+  border: 0.12rem solid #d97706;
+  color: #92400e;
+}
+.kk-gift-rice {
+  background: linear-gradient(90deg, #d1fae5, #a7f3d0);
+  border: 0.12rem solid #059669;
+  color: #065f46;
+}
+
+/* ==================== 10. EMERGENCY DOCK & AUTO-HIDE LED QUICK HUD ==================== */
+.mc-dock {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 95;
+  background: rgba(48, 3, 5, 0.95);
+  border-bottom: 2px solid #fbbf24;
+  backdrop-filter: blur(12px);
+}
+.mc-dock select {
+  background: #6b0f0f;
+  color: #fff8dc;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  border-radius: 0.55rem;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* Discreet bottom-right HUD: completely invisible until hovering bottom-right corner */
+.led-quick-hud {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  padding: 1.2rem 1.2rem 0.85rem 2rem;
+  z-index: 88;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  transform: translateY(0.35rem);
+}
+.led-quick-hud:hover,
+.led-quick-hud.is-peek {
+  opacity: 1;
+  transform: translateY(0);
+}
+.led-hud-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(45, 3, 6, 0.92);
+  border: 1.5px solid rgba(253, 224, 71, 0.65);
+  box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  font-size: 0.74rem;
+}
+.led-hud-btn {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fde047, #f59e0b);
+  color: #5c0808;
+  font-weight: 900;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.led-hud-btn:hover {
+  filter: brightness(1.08);
+  transform: scale(1.03);
+}
+.led-hud-icon-btn {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  background: rgba(254, 240, 138, 0.16);
+  border: 1px solid rgba(254, 240, 138, 0.45);
+  color: #fef08a;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+.led-hud-icon-btn:hover {
+  background: rgba(254, 240, 138, 0.32);
+}
+.led-hud-scale-readout {
+  min-width: 2.9rem;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 900;
+  color: #fef08a;
+}
+.led-hud-divider {
+  width: 1px;
+  height: 1.1rem;
+  background: rgba(254, 240, 138, 0.28);
+}
+
+.tet-scroll-list::-webkit-scrollbar {
+  width: 0.38rem;
+}
+.tet-scroll-list::-webkit-scrollbar-thumb {
+  background: rgba(180, 83, 9, 0.48);
+  border-radius: 99px;
+}
+
+/* Responsive fallback for smaller screens / tablets when stacked */
+@media (max-width: 1023px) {
+  body.tet-body {
+    overflow-y: auto;
+  }
+  .stage-panel-height {
+    height: auto;
+    min-height: 22rem;
+    max-height: 28rem;
+  }
+  .banner-cloud-ear {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   DIRECT LED STAGE VISUAL EDITOR (SAFE LOCK / UNLOCK DESIGN MODE)
+   Only active when body.led-design-mode-active is present!
+   ========================================================================== */
+body.led-design-mode-active::after {
+  content: '';
+  position: fixed;
+  inset: 0.35rem;
+  border: 2px dashed rgba(251, 191, 36, 0.65);
+  border-radius: 1rem;
+  pointer-events: none;
+  z-index: 70;
+}
+
+/* Pause decorative motion while aligning items in Design Mode; resumes on Lock! */
+body.led-design-mode-active .tet-corner-art,
+body.led-design-mode-active .mascot-float,
+body.led-design-mode-active .wheel-dongson-halo,
+body.led-design-mode-active .stage-custom-sticker,
+body.led-design-mode-active .overview-prize-img {
+  animation-play-state: paused !important;
+}
+
+body.led-design-mode-active {
+  cursor: crosshair;
+}
+
+.led-edit-hover-box {
+  position: fixed;
+  z-index: 73;
+  border: 2px dashed rgba(56, 189, 248, 0.92);
+  background: rgba(56, 189, 248, 0.08);
+  border-radius: 0.65rem;
+  pointer-events: none;
+  transition: opacity 0.1s ease;
+}
+
+.led-edit-hover-tag {
+  position: absolute;
+  top: -1.65rem;
+  left: 0;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.45rem;
+  background: rgba(8, 47, 73, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.8);
+  color: #e0f2fe;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.led-edit-selection-box {
+  position: fixed;
+  z-index: 76;
+  border: 2.5px solid #fde047;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.7), 0 0 22px rgba(253, 224, 71, 0.45);
+  background: rgba(253, 224, 71, 0.05);
+  border-radius: 0.6rem;
+  cursor: move;
+  touch-action: none;
+}
+
+.led-sel-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #fde047;
+  border: 2.5px solid #7c2d12;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  z-index: 3;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+.led-sel-handle:hover {
+  transform: scale(1.28);
+  background: #38bdf8;
+  border-color: #ffffff;
+}
+.led-sel-handle.nw { top: -8px;    left: -8px;  cursor: nwse-resize; }
+.led-sel-handle.ne { top: -8px;    right: -8px; cursor: nesw-resize; }
+.led-sel-handle.sw { bottom: -8px; left: -8px;  cursor: nesw-resize; }
+.led-sel-handle.se { bottom: -8px; right: -8px; cursor: nwse-resize; }
+
+.led-sel-info-badge {
+  position: absolute;
+  top: -1.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid #fde047;
+  color: #fef08a;
+  font-size: 0.68rem;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+
+.led-sel-quick-bar {
+  position: absolute;
+  bottom: -2.45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.26rem 0.45rem;
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1.5px solid rgba(253, 224, 71, 0.7);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  cursor: default;
+}
+.led-sel-quick-bar.flip-top {
+  bottom: auto;
+  top: -4.2rem;
+}
+.led-sel-qbtn {
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.led-sel-qbtn:hover {
+  background: rgba(251, 191, 36, 0.28);
+  border-color: #fde047;
+  color: #fef08a;
+}
+.led-sel-qbtn.danger:hover {
+  background: rgba(244, 63, 94, 0.32);
+  border-color: #fb7185;
+  color: #fecdd3;
+}
+
+.led-design-toolbar {
+  position: fixed;
+  left: 50%;
+  bottom: 0.85rem;
+  transform: translateX(-50%);
+  z-index: 84;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: 96vw;
+  padding: 0.5rem 0.85rem;
+  border-radius: 1.1rem;
+  background: rgba(12, 18, 34, 0.95);
+  border: 2px solid #fbbf24;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.75), 0 0 24px rgba(251, 191, 36, 0.3);
+  backdrop-filter: blur(14px);
+  cursor: default;
+}
+.led-design-toolbar.dock-top {
+  bottom: auto;
+  top: 0.75rem;
+}
+
+.led-tb-btn {
+  padding: 0.38rem 0.75rem;
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: #fef3c7;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.led-tb-btn:hover {
+  background: rgba(251, 191, 36, 0.24);
+  border-color: #fde047;
+  transform: translateY(-1px);
+}
+.led-tb-btn.primary-add {
+  background: linear-gradient(105deg, #e11d48, #d97706);
+  border-color: #fef08a;
+  color: #ffffff;
+}
+.led-tb-btn.lock-safe {
+  background: linear-gradient(105deg, #059669, #10b981);
+  border-color: #a7f3d0;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+}
+
+.led-floating-panel {
+  position: fixed;
+  z-index: 85;
+  background: rgba(12, 18, 34, 0.96);
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
+  border-radius: 1.1rem;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(16px);
+  color: #f8fafc;
+  cursor: default;
+}

@@ -1,0 +1,333 @@
+<%- include('../partials/admin-header', { title: 'Upload Danh Sách & Khóa Pool 30% — Lucky Draw Tết', activePage: 'upload' }) %>
+
+<main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- ==================== HERO HEADER ==================== -->
+  <section class="page-hero flex flex-wrap items-center justify-between gap-4">
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-300 text-[11px] font-extrabold uppercase tracking-wider">
+        <span>📥 QUY TRÌNH 3 BƯỚC MINH BẠCH</span>
+        <span>•</span>
+        <span>GIỮ NGUYÊN SỐ 0 ĐẦU MÃ NV</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Nạp Danh Sách Nhân Sự, Khóa Pool 30% & Sinh Phiên Quay</h1>
+      <p class="text-xs sm:text-sm text-slate-400">
+        Tự động kiểm tra cột Quản đốc & Ca C1/C2 cho khối PRO_A / PRO_B • Ký băm SHA-256 chốt danh sách trước giờ G.
+      </p>
+    </div>
+
+    <a href="/api/admin/template-excel" class="px-5 py-2.5 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 text-xs sm:text-sm font-extrabold hover:bg-sky-500/25 transition flex items-center gap-2">
+      <span>📄</span>
+      <span>Tải File Excel Mẫu Chuẩn (9 Cột)</span>
+    </a>
+  </section>
+
+  <!-- ==================== BƯỚC 1: KÉO THẢ FILE EXCEL ==================== -->
+  <section class="glass-card rounded-2xl p-6 space-y-5">
+    <div class="flex items-center gap-2.5">
+      <span class="w-7 h-7 rounded-lg tri-btn font-black text-xs flex items-center justify-center">1</span>
+      <h2 class="font-black text-sm sm:text-base uppercase tracking-wide text-amber-300">Tải Tệp Excel Nhân Sự & Kiểm Duyệt Trước Khi Lưu</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+      <div id="excelDropzone"
+           class="lg:col-span-7 rounded-2xl border-2 border-dashed border-amber-400/40 bg-slate-500/5 hover:border-amber-300 transition p-6 text-center cursor-pointer space-y-1.5"
+           onclick="document.getElementById('excelFile').click()">
+        <div class="text-3xl">📊</div>
+        <div class="font-extrabold text-sm text-amber-200" id="excelFileName">Kéo thả tệp Excel (.xlsx, .xls) vào đây hoặc Bấm để chọn tệp</div>
+        <div class="text-xs text-slate-400">Hỗ trợ tối đa 15MB • Hệ thống chưa ghi vào DB cho tới khi bạn xác nhận ở Bước 2</div>
+        <input type="file" id="excelFile" accept=".xlsx,.xls" class="hidden" onchange="onExcelPicked(this)" />
+      </div>
+
+      <div class="lg:col-span-5 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1.5">Chế độ nạp dữ liệu vào MySQL</label>
+          <select id="importMode" class="ui-input w-full text-sm font-bold">
+            <option value="replace">🔄 Nạp mới toàn bộ (Xóa danh sách cũ & thay thế)</option>
+            <option value="upsert">➕ Cập nhật / Bổ sung theo Mã Nhân Viên</option>
+          </select>
+        </div>
+        <button id="btnPreview" type="button" class="w-full py-3 px-5 rounded-xl tri-btn text-sm font-black shadow-lg">
+          🔍 Phân Tích & Kiểm Duyệt Dữ Liệu (Preview)
+        </button>
+      </div>
+    </div>
+
+    <div id="missingColAlert" class="hidden p-4 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
+      ⚠️ File Excel đang thiếu cột <b>Quản đốc</b> — các dòng thuộc <b>PRO_A / PRO_B</b> sẽ bị cảnh báo lỗi. Vui lòng bổ sung cột Quản đốc theo file mẫu chuẩn.
+    </div>
+  </section>
+
+  <!-- ==================== BƯỚC 2: ĐỐI SOÁT PREVIEW & XÁC NHẬN ==================== -->
+  <section id="previewSection" class="hidden space-y-5">
+    <div id="kpiCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5"></div>
+
+    <div id="weirdShiftBox" class="hidden glass-card rounded-2xl p-4 border border-amber-500/40 space-y-2.5">
+      <div class="text-sm font-extrabold text-amber-400">⚠️ Phát hiện mã Ca ngoài C1/C2 trong PRO_A / PRO_B — Chọn ca ánh xạ trước khi lưu:</div>
+      <div id="weirdShiftList" class="flex flex-wrap gap-3"></div>
+    </div>
+
+    <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-3">
+      <h3 class="font-black text-sm text-sky-300">📋 Thống Kê Chéo Dòng Hợp Lệ Theo Nhóm × Quản Đốc × Ca (C1 / C2)</h3>
+      <div class="overflow-x-auto rounded-xl border border-slate-500/15">
+        <table class="modern-table text-xs">
+          <thead>
+            <tr>
+              <th class="text-left">Nhóm</th>
+              <th class="text-left">Quản đốc</th>
+              <th class="text-right">Ca C1</th>
+              <th class="text-right">Ca C2</th>
+              <th class="text-right">Ca khác</th>
+              <th class="text-right">Tổng HC</th>
+            </tr>
+          </thead>
+          <tbody id="crossTabBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-2">
+          <button type="button" data-tab="errors" class="tab-btn px-3.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-extrabold">
+            ⚠️ Dòng lỗi (<span id="errTabCount">0</span>)
+          </button>
+          <button type="button" data-tab="sample" class="tab-btn px-3.5 py-1.5 rounded-xl royal-outline-btn text-xs font-extrabold">
+            📄 60 dòng đầu tiên
+          </button>
+        </div>
+        <label class="text-xs font-semibold flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="chkSkipErrors" class="accent-amber-400 w-4 h-4" />
+          <span>Bỏ qua các dòng lỗi, chỉ nạp những dòng hợp lệ</span>
+        </label>
+      </div>
+
+      <div class="overflow-x-auto max-h-80 rounded-xl border border-slate-500/15">
+        <table class="modern-table text-xs">
+          <thead class="sticky top-0 z-10">
+            <tr>
+              <th class="text-center">Dòng</th>
+              <th class="text-left">Employee ID</th>
+              <th class="text-left">Họ tên</th>
+              <th class="text-left">Nhóm</th>
+              <th class="text-left">Quản đốc</th>
+              <th class="text-right">Thâm niên</th>
+              <th class="text-center">Ca</th>
+              <th class="text-center">Năm ngoái</th>
+              <th class="text-left">Kết quả kiểm tra</th>
+            </tr>
+          </thead>
+          <tbody id="previewTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button id="btnConfirmImport" type="button" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black shadow-lg transition">
+          ✅ Bước 2: Xác Nhận Ghi Dữ Liệu Vào MySQL
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BƯỚC 3: CHỐT 30% KK & SINH PHIÊN QUAY ==================== -->
+  <section class="glass-card rounded-2xl p-6 space-y-4">
+    <div class="flex items-center gap-2.5">
+      <span class="w-7 h-7 rounded-lg tri-btn font-black text-xs flex items-center justify-center">3</span>
+      <h2 class="font-black text-sm sm:text-base uppercase tracking-wide text-sky-300">Chốt 30% KK Năm Ngoái (Seed Minh Bạch) & Khởi Tạo Phiên Quay</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+      <div class="md:col-span-4">
+        <label class="block text-xs font-bold text-slate-400 mb-1.5">Seed công khai (đối chiếu minh bạch 30% KK)</label>
+        <input id="seedInput" type="text" value="<%= settings.randomSeed %>" class="ui-input w-full text-sm font-mono font-bold text-amber-300" />
+      </div>
+      <div class="md:col-span-4">
+        <label class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold py-2.5 cursor-pointer">
+          <input id="chkSplitShift" type="checkbox" class="accent-amber-400 w-4 h-4" <%= settings.splitKKByShift ? 'checked' : '' %> />
+          <span>Chia phiên KK PRO_A / PRO_B theo cả <b>Quản đốc × Ca (C1/C2)</b></span>
+        </label>
+      </div>
+      <div class="md:col-span-4 flex flex-wrap gap-2.5 justify-end">
+        <button id="btnFreezePool" type="button" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-black shadow transition">
+          🔒 Chốt Pool 30%
+        </button>
+        <button id="btnGenSessions" type="button" class="px-5 py-2.5 rounded-xl tri-btn text-xs sm:text-sm font-black shadow">
+          ⚡ Sinh Các Phiên Quay
+        </button>
+      </div>
+    </div>
+
+    <div id="freezeResult" class="hidden p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-xs space-y-1.5"></div>
+  </section>
+</main>
+
+<script>
+  let currentPreview = null;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const toast = (msg, type = 'success') => (window.notify ? window.notify(msg, type) : alert(msg));
+
+  window.onExcelPicked = (inp) => {
+    const f = inp.files?.[0];
+    if (f) document.getElementById('excelFileName').textContent = `📄 Đã chọn: ${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+  };
+
+  const dz = document.getElementById('excelDropzone');
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dropzone-active'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dropzone-active'));
+  dz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dz.classList.remove('dropzone-active');
+    const f = e.dataTransfer?.files?.[0];
+    if (!f) return;
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    const inp = document.getElementById('excelFile');
+    inp.files = dt.files;
+    onExcelPicked(inp);
+  });
+
+  document.getElementById('btnPreview').addEventListener('click', async () => {
+    const file = document.getElementById('excelFile').files[0];
+    if (!file) return toast('Vui lòng chọn hoặc kéo thả file Excel trước!', 'warning');
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch('/api/admin/upload/preview', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) return toast(data.message, 'error');
+    currentPreview = data;
+    renderPreview(data);
+    toast('Đã phân tích xong file Excel! Vui lòng kiểm tra bảng đối soát bên dưới.', 'info');
+  });
+
+  function renderPreview(data) {
+    document.getElementById('previewSection').classList.remove('hidden');
+    document.getElementById('missingColAlert').classList.toggle('hidden', !data.missingManagerColumn);
+
+    const s = data.summary;
+    const cards = [
+      ['Tổng số dòng', s.total, ''],
+      ['Dòng hợp lệ', s.valid, 'text-emerald-400'],
+      ['Dòng báo lỗi', s.errors, 'text-rose-400'],
+      ['Nghỉ sinh (ML)', s.ml, 'text-slate-400'],
+      ['Giải lớn 1-2-3 cũ', s.lastYearBig, 'text-amber-400'],
+      ['Giải KK cũ (mã 4)', s.lastYearKK, 'text-sky-400']
+    ];
+    document.getElementById('kpiCards').innerHTML = cards.map(([l, v, c]) =>
+      `<div class="kpi-card"><div class="text-[11px] font-bold uppercase text-slate-400">${l}</div><div class="text-2xl font-black mt-1 ${c}">${v}</div></div>`
+    ).join('');
+
+    const weird = Object.entries(s.weirdProShifts || {});
+    const weirdBox = document.getElementById('weirdShiftBox');
+    if (weird.length) {
+      weirdBox.classList.remove('hidden');
+      document.getElementById('weirdShiftList').innerHTML = weird.map(([code, cnt]) => `
+        <label class="text-xs flex items-center gap-2 bg-slate-900/60 px-3 py-2 rounded-xl border border-amber-500/35 font-semibold">
+          <span><b>${esc(code)}</b> (${cnt} NV) →</span>
+          <select data-weird-shift="${esc(code)}" class="ui-input py-1 px-2 text-xs font-bold">
+            <option value="C1">Gộp vào C1</option>
+            <option value="C2">Gộp vào C2</option>
+            <option value="ALL">Giữ nguyên (ALL)</option>
+          </select>
+        </label>`).join('');
+    } else {
+      weirdBox.classList.add('hidden');
+    }
+
+    let html = '';
+    for (const [group, g] of Object.entries(s.byGroup)) {
+      const mgrs = Object.entries(g.managers);
+      if (!mgrs.length) {
+        html += `<tr class="font-semibold">
+          <td class="font-black text-amber-300">${esc(group)}</td>
+          <td class="text-slate-400 italic">(Không chia Quản đốc)</td>
+          <td class="text-right">${g.C1}</td>
+          <td class="text-right">${g.C2}</td>
+          <td class="text-right">${g.other}</td>
+          <td class="text-right font-black">${g.total}</td>
+        </tr>`;
+      } else {
+        mgrs.forEach(([m, st], i) => {
+          html += `<tr>
+            <td class="font-black text-amber-300">${i === 0 ? esc(group) : ''}</td>
+            <td class="font-semibold">${esc(m)}</td>
+            <td class="text-right text-sky-400 font-bold">${st.C1}</td>
+            <td class="text-right text-pink-400 font-bold">${st.C2}</td>
+            <td class="text-right">${st.other}</td>
+            <td class="text-right font-black">${st.total}</td>
+          </tr>`;
+        });
+      }
+    }
+    document.getElementById('crossTabBody').innerHTML = html;
+    document.getElementById('errTabCount').textContent = s.errors;
+    renderRows(s.errors > 0 ? data.errorRows : data.sampleRows);
+  }
+
+  function renderRows(rows) {
+    document.getElementById('previewTableBody').innerHTML = rows.map((r) => `
+      <tr class="${r.errors.length ? 'bg-rose-500/10' : ''}">
+        <td class="text-center font-mono">${r.rowNumber}</td>
+        <td class="font-mono font-extrabold text-amber-300">${esc(r.empId)}</td>
+        <td class="font-semibold">${esc(r.fullName)}</td>
+        <td class="font-bold">${esc(r.group || 'Trống')}</td>
+        <td>${esc(r.manager || '-')}</td>
+        <td class="text-right">${r.seniority}</td>
+        <td class="text-center">${esc(r.shiftRaw)}</td>
+        <td class="text-center">${r.lastYearPrize}</td>
+        <td class="font-bold ${r.errors.length ? 'text-rose-400' : 'text-emerald-400'}">${esc(r.errors.join('; ') || '✓ Hợp lệ')}</td>
+      </tr>`).join('');
+  }
+
+  document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => {
+    if (!currentPreview) return;
+    renderRows(b.dataset.tab === 'errors' ? currentPreview.errorRows : currentPreview.sampleRows);
+  }));
+
+  document.getElementById('btnConfirmImport').addEventListener('click', async () => {
+    if (!currentPreview) return;
+    const shiftMapping = {};
+    document.querySelectorAll('[data-weird-shift]').forEach((s) => { shiftMapping[s.dataset.weirdShift] = s.value; });
+    const res = await fetch('/api/admin/upload/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        uploadToken: currentPreview.uploadToken,
+        mode: document.getElementById('importMode').value,
+        skipErrors: document.getElementById('chkSkipErrors').checked,
+        shiftMapping
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.message, 'error');
+    toast(data.message, 'success');
+  });
+
+  document.getElementById('btnFreezePool').addEventListener('click', async () => {
+    const res = await fetch('/api/admin/freeze-pool', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ randomSeed: document.getElementById('seedInput').value })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.message, 'error');
+    const box = document.getElementById('freezeResult');
+    box.classList.remove('hidden');
+    const st = data.stats;
+    box.innerHTML = `<div class="font-black text-emerald-400">🔒 ${esc(data.message)}</div>
+      <div>Tổng NV: <b>${st.total}</b> • Loại ML: <b>${st.ml_excluded}</b> • Loại Giải 1-2-3 cũ: <b>${st.big_last_year_excluded}</b> • KK cũ giữ 30%: <b class="text-emerald-300">${st.kk_last_year_kept}</b> / loại 70%: <b>${st.kk_last_year_dropped}</b> • Tổng Pool KK hợp lệ: <b class="text-amber-300">${st.total_kk_eligible}</b></div>
+      <div class="font-mono text-[11px] text-slate-300">Snapshot SHA-256: ${esc(st.poolSnapshotHash)}</div>`;
+    toast(data.message, 'success');
+  });
+
+  document.getElementById('btnGenSessions').addEventListener('click', async () => {
+    const res = await fetch('/api/admin/generate-sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ splitKKByShift: document.getElementById('chkSplitShift').checked })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.message, 'error');
+    toast(data.message, 'success');
+  });
+</script>
+</body>
+</html>

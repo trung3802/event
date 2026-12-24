@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xuân Rộn Ràng — Lộc Ngập Tràn | Sân Khấu Bốc Thăm May Mắn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,700;0,800;0,900;1,700&family=Charm:wght@700&family=Playfair+Display:wght@800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/tet-stage.css" />
+</head>
+<%
+  const canDesignStage = typeof user !== 'undefined' && user && user.role === 'ADMIN';
+%>
+<body class="tet-body flex flex-col select-none" data-can-design="<%= canDesignStage ? '1' : '0' %>">
+  <%
+    const mCfg = settings.mediaConfig || {};
+    const slotOn = (k) => Boolean(settings.media[k]) && mCfg[k]?.visible !== false;
+    const isImgBannerMode = settings.stageUi.bannerMode === 'image';
+    const showImgBanner = isImgBannerMode && slotOn('title_banner');
+    const showDefaultBanner = !isImgBannerMode;
+    const EMPTY_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  %>
+  <!-- ==================== MULTI-LAYER GALA STAGE ATMOSPHERE ==================== -->
+  <div id="defaultBgLayer" class="tet-default-stage-bg slot-is-hidden"></div>
+  <div id="customBgLayer" class="tet-custom-bg <%= slotOn('stage_bg') ? '' : 'slot-is-hidden' %>" style="<%= slotOn('stage_bg') ? `background-image:url('${settings.media.stage_bg}')` : '' %>"></div>
+  <div class="tet-pattern-layer"></div>
+
+  <!-- Đèn Spotlight sân khấu quét chéo từ 2 góc trên -->
+  <div class="stage-spotlight left"></div>
+  <div class="stage-spotlight right"></div>
+  <div class="tet-radial-glow"></div>
+  <div class="stage-floor-glow"></div>
+
+  <!-- Hạt hoa đào/mai/xu vàng rơi & Pháo hoa 60FPS -->
+  <canvas id="petalsCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <!-- HOA MAI, HOA ĐÀO & ĐÈN LỒNG CUNG ĐÌNH 2 GÓC TRÊN -->
+  <img data-media="decor_top_left" src="<%= slotOn('decor_top_left') ? settings.media.decor_top_left : EMPTY_PX %>" alt="" class="tet-corner-art left slot-transformable <%= slotOn('decor_top_left') ? '' : 'slot-is-hidden' %>" />
+  <img data-media="decor_top_right" src="<%= slotOn('decor_top_right') ? settings.media.decor_top_right : EMPTY_PX %>" alt="" class="tet-corner-art right slot-transformable <%= slotOn('decor_top_right') ? '' : 'slot-is-hidden' %>" />
+
+  <!-- KHUNG LOGO THƯƠNG HIỆU GẮN ĐỈNH MÀN HÌNH (BO VIỀN MỀM MẠI, NỀN SÁNG NỔI BẬT) -->
+  <div id="stageTopLogoDock" class="stage-top-logo-dock <%= slotOn('company_logo') ? '' : 'slot-is-hidden' %>">
+    <img id="stageTopLogo" data-media="company_logo" data-auto-trim="true" src="<%= slotOn('company_logo') ? settings.media.company_logo : EMPTY_PX %>" alt="Logo" class="stage-top-logo-img" />
+  </div>
+
+  <!-- MÂY VÀNG NHƯ Ý CHÂN SÂN KHẤU 2 GÓC DƯỚI -->
+  <img data-media="decor_bottom_left" src="<%= slotOn('decor_bottom_left') ? settings.media.decor_bottom_left : EMPTY_PX %>" alt="" class="stage-bottom-cloud left <%= slotOn('decor_bottom_left') ? '' : 'slot-is-hidden' %>" />
+  <img data-media="decor_bottom_right" src="<%= slotOn('decor_bottom_right') ? settings.media.decor_bottom_right : EMPTY_PX %>" alt="" class="stage-bottom-cloud right <%= slotOn('decor_bottom_right') ? '' : 'slot-is-hidden' %>" />
+
+  <!-- LỚP ẢNH STICKER TRANG TRÍ BỔ SUNG TÙY CHỈNH -->
+  <div id="customStickersBackLayer" class="custom-stickers-layer behind"></div>
+  <div id="customStickersFrontLayer" class="custom-stickers-layer front"></div>
+
+  <!-- THANH DỰ PHÒNG KHẨN CẤP (ẨN MẶC ĐỊNH — MỞ KHI ẤN Ctrl+Shift+M) -->
+  <header id="mcDock" class="mc-dock hidden px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span id="mcDockScreenTag" class="px-3 py-1 rounded-lg bg-amber-400 text-red-950 font-black text-xs tracking-wider shadow">LED_1</span>
+      <select id="selDate"></select>
+      <select id="selGroup"></select>
+      <select id="selPrize"></select>
+      <select id="selManager" class="hidden"></select>
+      <select id="selShift" class="hidden"></select>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+      <span class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200">Tiến độ: <b id="lblProgress">0/0</b></span>
+      <span class="px-3 py-1 rounded-lg bg-red-950/80 border border-amber-400/30 text-amber-200">Pool: <b id="lblPool">0</b></span>
+      <button id="btnToggleOverview" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-red-950 font-black transition">🏆 Cơ cấu giải</button>
+      <button onclick="document.getElementById('mcDock').classList.add('hidden')" class="px-3 py-1 rounded-lg bg-red-800 hover:bg-red-700 text-white transition">✕ Ẩn</button>
+    </div>
+  </header>
+
+  <!-- THANH HUD THU PHÓNG & TOÀN MÀN HÌNH LED (TỰ ẨN — CHỈ HIỆN KHI RÊ CHUỘT GÓC DƯỚI PHẢI) -->
+  <div id="ledQuickHud" class="led-quick-hud">
+    <div class="led-hud-inner">
+      <button id="btnFullscreenLed" type="button" class="led-hud-btn" title="Bật/tắt toàn màn hình chiếu LED (Phím F)">
+        ⛶ Toàn màn hình
+      </button>
+      <div class="led-hud-divider"></div>
+      <span class="text-amber-200/85 font-bold">Cỡ LED:</span>
+      <button id="btnScaleDown" type="button" class="led-hud-icon-btn" title="Thu nhỏ tỷ lệ giao diện">−</button>
+      <button id="btnScaleReset" type="button" class="led-hud-scale-readout" title="Bấm để về 100%"><span id="lblStageScale">100%</span></button>
+      <button id="btnScaleUp" type="button" class="led-hud-icon-btn" title="Phóng to tỷ lệ giao diện">+</button>
+      <div class="led-hud-divider"></div>
+      <button id="btnHudToggleView" type="button" class="led-hud-btn" title="Chuyển đổi Cơ cấu giải / Vòng quay">
+        🏆 Cơ cấu
+      </button>
+      <button id="btnHudDesignMode" type="button" class="led-hud-btn <%= canDesignStage ? '' : 'hidden' %>" title="Mở chế độ Thiết kế trực tiếp trên màn LED (Ctrl+Shift+E) — Tắt để khóa chống kéo nhầm">
+        🛠️ Thiết kế LED
+      </button>
+      <button id="btnHudFireworks" type="button" class="led-hud-icon-btn" title="Bắn pháo hoa chào mừng">🎆</button>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: CƠ CẤU GIẢI THƯỞNG (4 BỤC VÀNG SÂN KHẤU 3D ĐẠI LỄ) ==================== -->
+  <section id="overviewView" class="hidden relative z-10 flex-1 w-full max-w-[94vw] mx-auto flex flex-col items-center justify-between px-6 pt-[4.5rem] pb-5">
+    <!-- Cụm Banner Hoàng Gia (Hỗ trợ 2 chế độ: Mặc định khung chữ / Dùng ảnh Banner riêng) -->
+    <div class="flex flex-col items-center">
+      <!-- Chế độ 1: Dùng Ảnh Banner thiết kế riêng -->
+      <div data-banner-image class="<%= showImgBanner ? '' : 'hidden' %> flex items-center justify-center mb-2">
+        <img data-media="title_banner" src="<%= slotOn('title_banner') ? settings.media.title_banner : EMPTY_PX %>" alt="Banner Tết" class="title-banner-custom-img overview-size slot-transformable" />
+      </div>
+
+      <!-- Chế độ 2: Khung Hoành Phi Hoàng Kim Mặc Định -->
+      <div data-banner-default class="<%= showDefaultBanner ? '' : 'hidden' %> tet-banner-plaque px-12 sm:px-20 pt-4 pb-5 text-center">
+        <span class="banner-top-crest" aria-hidden="true">
+          <svg viewBox="0 0 180 34" class="w-40 h-7">
+            <path d="M8 30 C36 28, 56 12, 90 4 C124 12, 144 28, 172 30 Z" fill="url(#ovCrestG)" stroke="#fffef0" stroke-width="2"/>
+            <circle cx="90" cy="17" r="6" fill="#dc1616" stroke="#fef08a" stroke-width="2"/>
+            <defs>
+              <linearGradient id="ovCrestG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#b45309"/><stop offset="50%" stop-color="#fef08a"/><stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="plaque-corner tl"></span>
+        <span class="plaque-corner tr"></span>
+        <span class="plaque-corner bl"></span>
+        <span class="plaque-corner br"></span>
+        <img data-media="banner_cloud" src="<%= slotOn('banner_cloud') ? settings.media.banner_cloud : EMPTY_PX %>" alt="" class="banner-cloud-ear left <%= slotOn('banner_cloud') ? '' : 'slot-is-hidden' %>" />
+        <img data-media="banner_cloud" src="<%= slotOn('banner_cloud') ? settings.media.banner_cloud : EMPTY_PX %>" alt="" class="banner-cloud-ear right <%= slotOn('banner_cloud') ? '' : 'slot-is-hidden' %>" />
+
+        <div class="tet-title-script-row flex items-center justify-center gap-3">
+          <span class="script-flourish">❖</span>
+          <div class="tet-title-script text-2xl sm:text-3xl leading-none" data-ui="titleTop"><%= settings.stageUi.titleTop %></div>
+          <span class="script-flourish">❖</span>
+        </div>
+        <div class="tet-title-main text-4xl sm:text-6xl font-black leading-tight mt-0.5" data-ui="titleMain" data-text="<%= settings.stageUi.titleMain %>"><%= settings.stageUi.titleMain %></div>
+        <div class="tet-subtitle-ribbon-wrap">
+          <div class="tet-subtitle-ribbon inline-flex items-center gap-2.5 px-10 py-1.5 rounded-full text-sm sm:text-base">
+            <span class="text-amber-200">✦</span>
+            <span data-ui="titleSub"><%= settings.stageUi.titleSub %></span>
+            <span class="text-amber-200">✦</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Bục Vinh Danh Giải Thưởng Cỡ Lớn Cho Màn LED -->
+    <div class="w-full grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 items-end my-auto pt-8 pb-4">
+      <% [
+        { code: 1, key: 'prize_1',       label: 'GIẢI ĐẠI CÁT', sub: 'CÂY NƯỚC NÓNG LẠNH', qty: 6,    featured: true },
+        { code: 2, key: 'prize_2',       label: 'GIẢI PHÚC',    sub: 'BỘ BÁT 12 MÓN',      qty: 10,   featured: false },
+        { code: 3, key: 'prize_3',       label: 'GIẢI LỘC',     sub: 'BÌNH SIÊU TỐC',      qty: 16,   featured: false },
+        { code: 4, key: 'prize_4_group', label: 'GIẢI THỌ',     sub: 'MỲ TÔM / GẠO 5KG',   qty: 1010, featured: false }
+      ].forEach(p => { %>
+        <div class="overview-podium-card flex flex-col items-center text-center <%= p.featured ? 'is-grand-prize' : '' %>">
+          <div class="relative h-52 sm:h-64 w-full flex items-end justify-center mb-[-1rem] z-10">
+            <div class="overview-item-halo"></div>
+            <img data-media="<%= p.key %>" src="<%= slotOn(p.key) ? settings.media[p.key] : EMPTY_PX %>" alt="<%= p.label %>"
+                 class="overview-prize-img slot-transformable max-h-full max-w-[82%] object-contain relative z-10 <%= slotOn(p.key) ? '' : 'slot-is-hidden' %>" />
+          </div>
+
+          <div class="royal-stage-podium w-full">
+            <div class="podium-top-lip"></div>
+            <div class="podium-body py-3 px-4 flex flex-col items-center">
+              <div class="flex items-center gap-2.5 px-5 py-1.5 rounded-full bg-gradient-to-r from-red-950 via-red-800 to-red-950 border-2 border-amber-300 shadow-xl">
+                <span class="px-3 py-0.5 rounded-lg bg-gradient-to-b from-yellow-200 via-amber-300 to-amber-500 text-red-950 font-black text-xl shadow" id="ovQty-<%= p.code %>"><%= p.qty %></span>
+                <span class="text-xl sm:text-2xl font-black tracking-wider text-amber-100 drop-shadow whitespace-nowrap"><%= p.label %></span>
+              </div>
+              <div class="mt-2 px-4 py-1 rounded-xl bg-amber-50/95 border border-amber-400 text-red-900 font-black text-sm tracking-wide shadow">
+                <%= p.sub %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: SÂN KHẤU VÒNG QUAY ĐẠI LỄ (VÒNG QUAY TO NỔI BẬT, 2 CỘT GỌN TINH TẾ) ==================== -->
+  <main id="wheelView" class="stage-main-grid relative z-10 flex-1 w-full max-w-[96vw] mx-auto px-3 lg:px-5 pt-[3.6rem] pb-1.5 items-center">
+
+    <!-- CỘT TRÁI (GỌN NHỎ, TINH TẾ): TỦ CƠ CẤU GIẢI THƯỞNG -->
+    <aside class="stage-col-left order-2 lg:order-1 flex flex-col justify-center">
+      <div class="prize-panel-card flex flex-col overflow-hidden">
+        <div class="prize-panel-header text-center py-1.5 px-2.5 font-black text-sm tracking-wider flex items-center justify-center gap-1.5">
+          <span class="text-amber-700 text-[0.65rem]">❖</span>
+          <span>CƠ CẤU GIẢI THƯỞNG</span>
+          <span class="text-amber-700 text-[0.65rem]">❖</span>
+        </div>
+
+        <div class="p-2 space-y-1.5">
+          <% [
+            { code: 1, key: 'prize_1',       label: 'GIẢI ĐẠI CÁT', sub: 'Cây nước nóng lạnh' },
+            { code: 2, key: 'prize_2',       label: 'GIẢI PHÚC',    sub: 'Bộ bát 12 món' },
+            { code: 3, key: 'prize_3',       label: 'GIẢI LỘC',     sub: 'Bình siêu tốc' },
+            { code: 4, key: 'prize_4_group', label: 'GIẢI THỌ',     sub: 'Mỳ tôm / Gạo 5kg' }
+          ].forEach(p => { %>
+            <div class="prize-item-row p-2 flex items-center gap-2" data-prize-tier="<%= p.code %>">
+              <div class="prize-thumb-box w-10 h-10 rounded-lg flex items-center justify-center p-0.5 shrink-0 relative <%= slotOn(p.key) ? '' : 'slot-is-hidden' %>" data-thumb-box="<%= p.key %>">
+                <img data-media="<%= p.key %>" src="<%= slotOn(p.key) ? settings.media[p.key] : EMPTY_PX %>" alt="<%= p.label %>" class="slot-transformable max-h-full max-w-full object-contain relative z-10 drop-shadow" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-black text-sm leading-tight text-amber-200 tracking-wide drop-shadow-sm truncate"><%= p.label %></span>
+                  <span class="tier-live-pill hidden shrink-0">● ĐANG QUAY</span>
+                </div>
+                <div class="flex items-center justify-between gap-1 mt-0.5">
+                  <span class="text-[0.7rem] text-amber-50/95 truncate font-semibold"><%= p.sub %></span>
+                  <span class="shrink-0 text-[0.65rem] font-black px-1.5 py-0.5 rounded-full bg-red-950/75 border border-amber-300/60 text-amber-200 shadow-inner" id="leftTierCount-<%= p.code %>">--</span>
+                </div>
+                <div class="mt-1.5 h-1 w-full rounded-full bg-red-950/65 overflow-hidden">
+                  <div id="leftTierBar-<%= p.code %>" class="h-full rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 transition-all duration-500" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CỘT GIỮA (TRỌNG TÂM ĐẠI LỄ): BIỂN HIỆU 2 CHẾ ĐỘ + VÒNG QUAY CỠ LỚN HOA VĂN UỐN LƯỢN + BỤC VÀNG -->
+    <section class="stage-col-center order-1 lg:order-2 flex flex-col items-center justify-center relative">
+      <!-- Chế độ 1: Dùng Ảnh Banner thiết kế riêng -->
+      <div data-banner-image class="<%= showImgBanner ? '' : 'hidden' %> flex items-center justify-center mb-1">
+        <img data-media="title_banner" src="<%= slotOn('title_banner') ? settings.media.title_banner : EMPTY_PX %>" alt="Banner Tết" class="title-banner-custom-img slot-transformable" />
+      </div>
+
+      <!-- Chế độ 2: Khung Hoành Phi Hoàng Kim Thiết Kế Cao Cấp -->
+      <div data-banner-default class="<%= showDefaultBanner ? '' : 'hidden' %> tet-banner-plaque px-10 sm:px-16 pt-3 pb-3.5 text-center mb-2">
+        <span class="banner-top-crest" aria-hidden="true">
+          <svg viewBox="0 0 180 34" class="w-36 h-6">
+            <path d="M8 30 C36 28, 56 12, 90 4 C124 12, 144 28, 172 30 Z" fill="url(#whCrestG)" stroke="#fffef0" stroke-width="2"/>
+            <circle cx="90" cy="17" r="6" fill="#dc1616" stroke="#fef08a" stroke-width="2"/>
+            <defs>
+              <linearGradient id="whCrestG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#b45309"/><stop offset="50%" stop-color="#fef08a"/><stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="plaque-corner tl"></span>
+        <span class="plaque-corner tr"></span>
+        <span class="plaque-corner bl"></span>
+        <span class="plaque-corner br"></span>
+        <img data-media="banner_cloud" src="<%= slotOn('banner_cloud') ? settings.media.banner_cloud : EMPTY_PX %>" alt="" class="banner-cloud-ear left <%= slotOn('banner_cloud') ? '' : 'slot-is-hidden' %>" />
+        <img data-media="banner_cloud" src="<%= slotOn('banner_cloud') ? settings.media.banner_cloud : EMPTY_PX %>" alt="" class="banner-cloud-ear right <%= slotOn('banner_cloud') ? '' : 'slot-is-hidden' %>" />
+
+        <div class="tet-title-script-row flex items-center justify-center gap-2.5">
+          <span class="script-flourish">❖</span>
+          <div class="tet-title-script text-xl sm:text-2xl leading-none" data-ui="titleTop"><%= settings.stageUi.titleTop %></div>
+          <span class="script-flourish">❖</span>
+        </div>
+        <div class="tet-title-main text-3xl sm:text-5xl font-black leading-tight mt-0.5" data-ui="titleMain" data-text="<%= settings.stageUi.titleMain %>"><%= settings.stageUi.titleMain %></div>
+        <div class="tet-subtitle-ribbon-wrap">
+          <div class="tet-subtitle-ribbon inline-flex items-center gap-2 px-8 py-1 rounded-full text-xs sm:text-sm">
+            <span class="text-amber-200">✦</span>
+            <span data-ui="titleSub"><%= settings.stageUi.titleSub %></span>
+            <span class="text-amber-200">✦</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhãn Phiên Quay Hiện Tại (Ẩn mặc định — chỉ hiện khi bật trong Remote) -->
+      <div id="activeSessionChip" class="<%= settings.stageUi.showStageSessionBadge === true ? '' : 'hidden' %> mt-1.5 mb-0.5 px-5 py-1 rounded-full bg-gradient-to-r from-red-950/90 via-red-900/90 to-red-950/90 border-2 border-amber-300/85 text-amber-200 text-xs sm:text-sm font-black tracking-wider uppercase shadow-[0_6px_20px_rgba(0,0,0,0.45)]"></div>
+
+      <!-- CỤM MÁY QUAY SỐ MAY MẮN 6 Ô SỐ HOÀNG KIM 3D TRUNG TÂM -->
+      <div class="wheel-stage-arena slot-machine-arena relative flex flex-col items-center mt-1">
+        <!-- Hào quang Trống Đồng Đông Sơn xoay chậm phía sau máy quay số -->
+        <img data-media="wheel_halo" src="<%= slotOn('wheel_halo') ? settings.media.wheel_halo : EMPTY_PX %>" alt="" class="wheel-dongson-halo pointer-events-none <%= slotOn('wheel_halo') ? '' : 'slot-is-hidden' %>" />
+        <div id="wheelSpinAura" class="wheel-spin-aura pointer-events-none"></div>
+
+        <!-- Vật phẩm báu vật Tết 3D bay lơ lửng quanh máy quay số -->
+        <div id="floatingDecorLayer" class="<%= settings.stageUi.enableFloatingDecor === false ? 'hidden' : '' %>">
+          <img src="/images/decor/gold-coin.svg" alt="" class="floating-decor-item float-a hidden sm:block -left-16 top-6 w-13 h-13" />
+          <img src="/images/decor/lixi-envelope.svg" alt="" class="floating-decor-item float-b hidden sm:block -right-20 top-4 w-13 h-15" />
+          <img src="/images/decor/gold-ingot.svg" alt="" class="floating-decor-item float-c hidden sm:block -left-20 bottom-6 w-18 h-13" />
+          <img src="/images/decor/gift-box.svg" alt="" class="floating-decor-item float-b hidden sm:block -right-20 bottom-10 w-16 h-16" />
+          <img src="/images/decor/gold-coin.svg" alt="" class="floating-decor-item float-c hidden sm:block -right-12 bottom-2 w-12 h-12" />
+        </div>
+
+        <!-- KHUNG MÁY QUAY SỐ MAY MẮN 3D (VƯƠNG MIỆN + BẢNG VÒM + 6 TRỤC SỐ + TAY GẠT + ĐẾ CONSOLE) -->
+        <div id="slotMachineFrame" class="slot-machine-3d relative z-10 flex flex-col items-center">
+
+          <!-- 1. Vương Miện Vàng 3D Đính Ngọc Trên Đỉnh Máy -->
+          <div class="slot-crown-crest pointer-events-none" aria-hidden="true">
+            <svg viewBox="0 0 140 76" class="slot-crown-svg">
+              <defs>
+                <linearGradient id="crownGoldG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fffef2"/>
+                  <stop offset="32%" stop-color="#fde047"/>
+                  <stop offset="72%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="crownBaseG" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#b45309"/>
+                  <stop offset="50%" stop-color="#fef08a"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+              </defs>
+              <path d="M22 60 L12 24 L45 42 L70 12 L95 42 L128 24 L118 60 Z" fill="url(#crownGoldG)" stroke="#fffef5" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="12" cy="20" r="6.5" fill="url(#crownGoldG)" stroke="#fffef5" stroke-width="2"/>
+              <circle cx="70" cy="9" r="7.5" fill="url(#crownGoldG)" stroke="#fffef5" stroke-width="2"/>
+              <circle cx="128" cy="20" r="6.5" fill="url(#crownGoldG)" stroke="#fffef5" stroke-width="2"/>
+              <rect x="20" y="57" width="100" height="12" rx="5.5" fill="url(#crownBaseG)" stroke="#fffef5" stroke-width="2"/>
+              <circle cx="70" cy="46" r="5.5" fill="#e11d48" stroke="#fef08a" stroke-width="1.8"/>
+              <circle cx="44" cy="50" r="3.8" fill="#fde047"/>
+              <circle cx="96" cy="50" r="3.8" fill="#fde047"/>
+            </svg>
+          </div>
+
+          <!-- 2. Vòm Biển Hiệu Đỏ Viền Hoàng Kim: ★ QUAY SỐ MAY MẮN ★ -->
+          <div class="slot-arch-header">
+            <span class="slot-shoulder-ear left"><span class="slot-bulb"></span></span>
+            <div class="slot-arch-plaque">
+              <span class="slot-arch-star">★</span>
+              <span class="slot-arch-title">QUAY SỐ MAY MẮN</span>
+              <span class="slot-arch-star">★</span>
+            </div>
+            <span class="slot-shoulder-ear right"><span class="slot-bulb"></span></span>
+          </div>
+
+          <!-- 3. Thân Máy Sơn Mài Đỏ & Vàng 3D + Dàn Đèn Marquee + 6 Trục Số Trụ Tròn + Cần Gạt -->
+          <div class="slot-body-wrap relative flex items-center">
+            <div class="slot-body-cabinet">
+              <!-- Dải đèn Marquee phía trên -->
+              <div class="slot-marquee-row top">
+                <% for (let b = 0; b < 9; b++) { %>
+                  <span class="slot-bulb <%= b === 4 ? 'is-center-spark' : '' %>" data-bulb-idx="<%= b %>"></span>
+                <% } %>
+              </div>
+
+              <!-- Khung Cửa Sổ Vàng Chứa 6 Ô Số Trụ Tròn Vân Mây -->
+              <div class="slot-drum-bezel">
+                <span class="slot-payline-arrow left" aria-hidden="true"></span>
+                <span class="slot-payline-arrow right" aria-hidden="true"></span>
+
+                <div class="slot-reels-grid">
+                  <% ['8', '8', '8', '8', '8', '8'].forEach((initDigit, rIdx) => { %>
+                    <div id="slotReel-<%= rIdx %>" class="slot-reel-col">
+                      <div class="slot-reel-wave-pattern" aria-hidden="true"></div>
+                      <div class="slot-reel-viewport">
+                        <div id="slotStrip-<%= rIdx %>" class="slot-reel-strip" style="transform: translate3d(0, -800%, 0);">
+                          <% for (let d = 0; d <= 9; d++) { %>
+                            <div class="slot-reel-cell"><span class="slot-digit-glyph"><%= d %></span></div>
+                          <% } %>
+                          <div class="slot-reel-cell"><span class="slot-digit-glyph">0</span></div>
+                        </div>
+                      </div>
+                      <div class="slot-reel-cylinder-shade" aria-hidden="true"></div>
+                      <div class="slot-reel-flash" aria-hidden="true"></div>
+                    </div>
+                  <% }) %>
+                </div>
+              </div>
+
+              <!-- Dải đèn Marquee phía dưới -->
+              <div class="slot-marquee-row bottom">
+                <% for (let b = 0; b < 9; b++) { %>
+                  <span class="slot-bulb" data-bulb-idx="<%= b + 9 %>"></span>
+                <% } %>
+              </div>
+            </div>
+
+            <!-- 4. Cần Gạt Tay Vàng Đầu Ngọc Đỏ 3D Bên Phải (Bấm Gạt Hoặc Tự Gạt Khi Quay) -->
+            <button id="slotPullLever" type="button" class="slot-lever-assembly" title="Gạt cần quay số may mắn!">
+              <span class="slot-lever-mount-inner"></span>
+              <span class="slot-lever-mount-outer"></span>
+              <span class="slot-lever-pivot">
+                <span class="slot-lever-shaft">
+                  <span class="slot-lever-knob"></span>
+                </span>
+              </span>
+              <span class="slot-lever-sparks" aria-hidden="true">
+                <i></i><i></i>
+              </span>
+            </button>
+          </div>
+
+          <!-- 5. Bệ Đế Console 3D Đỏ Viền Hoàng Kim & Nút Viên Nang ▶ QUAY THƯỞNG -->
+          <div class="slot-console-base">
+            <span class="slot-deck-coin left" aria-hidden="true"></span>
+            <span class="slot-deck-coin right" aria-hidden="true"></span>
+
+            <div class="slot-spin-bezel">
+              <button id="btnSpin" disabled class="slot-spin-pill-btn">
+                <span id="btnSpinIcon" class="slot-play-triangle" aria-hidden="true"></span>
+                <span id="btnSpinLabel">QUAY THƯỞNG</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Linh vật Chủ Đề Tết đứng tươi cười bên trái máy quay số (Có thể kéo thả tự do) -->
+          <div id="mascotStageAnchor" class="mascot-stage-anchor hidden sm:flex flex-col items-center pointer-events-none <%= slotOn('mascot') ? '' : 'slot-is-hidden' %>">
+            <img id="stageMascotImg" data-media="mascot" src="<%= slotOn('mascot') ? settings.media.mascot : EMPTY_PX %>" alt="Linh vật Tết"
+                 class="mascot-float w-36 xl:w-44 max-h-52 object-contain <%= settings.stageUi.mascotFrame === 'gold_circle' ? 'mascot-gold-circle' : '' %>" />
+            <div class="mascot-floor-shadow"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI (GỌN NHỎ, CÂN XỨNG): CUỘN THƯ BẢNG VÀNG TRÚNG GIẢI + ẢNH QUÀ THEO CƠ CẤU GIẢI -->
+    <aside class="stage-col-right order-3 flex flex-col justify-center">
+      <div class="tet-scroll-wrap">
+        <div class="tet-scroll-rod">
+          <span class="scroll-tassel left"></span>
+          <span class="scroll-tassel right"></span>
+        </div>
+        <div class="tet-scroll-paper stage-panel-height flex flex-col">
+          <div class="text-center border-b-2 border-amber-600/45 pb-1.5 mb-1.5">
+            <div class="flex items-center justify-center gap-1.5 font-black text-sm tracking-wide text-red-900">
+              <span>📜</span>
+              <span>BẢNG VÀNG TRÚNG GIẢI</span>
+            </div>
+            <div id="scrollSubtitle" class="hidden"></div>
+          </div>
+          <div id="scrollWinnersList" class="tet-scroll-list flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+        <div class="tet-scroll-rod"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== OVERLAY 3: VINH DANH GIẢI LỚN (ĐẠI CÁT / PHÚC / LỘC) ==================== -->
+  <div id="majorWinnerOverlay" class="hidden fixed inset-0 z-50 stage-overlay-backdrop flex items-center justify-center p-4 sm:p-8">
+    <div class="overlay-godrays pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-[92vw] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+      <div class="lg:col-span-9 flex flex-col items-center">
+        <div class="brand-crest-pill mb-2 <%= slotOn('company_logo') ? '' : 'slot-is-hidden' %>" data-logo-pill>
+          <img data-media="company_logo" data-auto-trim="true" src="<%= slotOn('company_logo') ? settings.media.company_logo : EMPTY_PX %>" alt="Logo" class="stage-brand-logo" />
+        </div>
+
+        <div class="text-center mb-3">
+          <div class="inline-flex items-center gap-3">
+            <span class="text-3xl sm:text-4xl">👑</span>
+            <div id="mjBannerTitle" class="mj-hero-title text-5xl sm:text-7xl font-black tracking-wider">GIẢI ĐẠI CÁT</div>
+            <span class="text-3xl sm:text-4xl">👑</span>
+          </div>
+          <div>
+            <div id="mjBannerSub" class="inline-block mt-1.5 px-10 py-1.5 rounded-full bg-gradient-to-r from-red-900 via-red-600 to-red-900 border-2 border-amber-300 text-amber-100 font-black text-lg sm:text-2xl uppercase tracking-wide shadow-xl"></div>
+          </div>
+        </div>
+
+        <div class="ornate-frame w-full max-w-4xl h-64 sm:h-72 flex items-center justify-center overflow-hidden p-5">
+          <div class="sunburst-spin absolute w-[48rem] h-[48rem] rounded-full opacity-85 pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col items-center justify-end h-full">
+            <img id="mjPrizeImg" src="" alt="Prize" class="slot-transformable max-h-52 sm:max-h-60 max-w-[22rem] object-contain drop-shadow-[0_18px_26px_rgba(40,0,0,0.55)]" />
+            <div class="gold-pedestal w-64 h-8 -mt-3 rounded-full"></div>
+          </div>
+        </div>
+
+        <div class="congrats-cloud-ribbon -mt-5 relative z-20 px-11 py-2 rounded-full text-xl sm:text-2xl font-black tracking-widest uppercase">
+          ✨ XIN CHÚC MỪNG CHỦ NHÂN MAY MẮN ✨
+        </div>
+
+        <div class="winner-red-plaque -mt-3 pt-7 pb-6 px-8 sm:px-14 text-center w-full max-w-4xl relative z-10">
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-amber-300/90 mb-1.5">MÃ SỐ NHÂN VIÊN TRÚNG THƯỞNG</div>
+          <div id="mjEmpId" class="mj-emp-id-display font-mono text-5xl sm:text-6xl font-black text-amber-200 tracking-[0.22em]">000000</div>
+          <div id="mjEmpName" class="mt-2.5 text-3xl sm:text-5xl font-black text-white uppercase tracking-wide drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"></div>
+          <div id="mjEmpMeta" class="mt-2 inline-block px-6 py-1 rounded-full bg-red-950/65 border border-amber-300/50 text-sm sm:text-lg text-amber-100 font-bold"></div>
+        </div>
+
+        <div id="autoAdvanceBar" class="hidden mt-4 w-full max-w-4xl px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 text-red-950 text-center font-black text-lg sm:text-xl shadow-2xl border-2 border-white animate-pulse">
+          <span id="autoAdvanceText"></span>
+        </div>
+      </div>
+
+      <div class="hidden lg:block lg:col-span-3">
+        <div class="tet-scroll-wrap">
+          <div class="tet-scroll-rod"></div>
+          <div class="tet-scroll-paper stage-overlay-scroll-height flex flex-col">
+            <div class="text-center font-black text-base text-red-900 border-b-2 border-amber-600/50 pb-2 mb-2">📜 DANH SÁCH TRÚNG GIẢI</div>
+            <div id="mjScrollList" class="tet-scroll-list flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+          <div class="tet-scroll-rod"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY 4: 10 HÒM LỘC HOÀNG KIM NỔ TUNG (GIẢI THỌ - KHUYẾN KHÍCH) ==================== -->
+  <div id="kkWinnerOverlay" class="hidden fixed inset-0 z-50 stage-overlay-backdrop flex items-center justify-center p-4 sm:p-6">
+    <div class="overlay-godrays pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-[95vw] grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center">
+      <div class="lg:col-span-9 flex flex-col items-center">
+        <div class="flex flex-wrap items-center justify-center gap-4 mb-2.5">
+          <div class="brand-crest-pill <%= slotOn('company_logo') ? '' : 'slot-is-hidden' %>" data-logo-pill>
+            <img data-media="company_logo" data-auto-trim="true" src="<%= slotOn('company_logo') ? settings.media.company_logo : EMPTY_PX %>" alt="Logo" class="stage-brand-logo" />
+          </div>
+          <div class="text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <span class="mj-hero-title text-4xl sm:text-5xl font-black tracking-wider">GIẢI THỌ</span>
+              <div class="inline-flex items-center gap-2.5 px-6 py-1.5 rounded-full bg-gradient-to-r from-red-900 via-red-600 to-red-900 border-2 border-amber-300 text-amber-100 font-black text-sm sm:text-base shadow-lg">
+                <span>🍜 MỲ HẢO HẢO / 🌾 GẠO 5KG</span>
+                <span class="text-amber-300">•</span>
+                <span id="kkSessionTag" class="text-amber-200"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ornate-frame w-full p-4 sm:p-6">
+          <div id="kkBatchSummary" class="text-center text-base sm:text-xl font-black text-red-900 pb-3 mb-4 border-b-2 border-amber-600/45 min-h-[2.2rem]"></div>
+          <div id="kkWinnersContainer"></div>
+        </div>
+      </div>
+
+      <div class="hidden lg:block lg:col-span-3">
+        <div class="tet-scroll-wrap">
+          <div class="tet-scroll-rod"></div>
+          <div class="tet-scroll-paper stage-overlay-scroll-height flex flex-col">
+            <div class="text-center font-black text-base text-red-900 border-b-2 border-amber-600/50 pb-2 mb-2">📜 DANH SÁCH TRÚNG GIẢI</div>
+            <div id="kkScrollList" class="tet-scroll-list flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+          <div class="tet-scroll-rod"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DIRECT LED VISUAL DESIGN STUDIO (LOCKED & HIDDEN BY DEFAULT) ==================== -->
+  <!-- Khung Hover gợi ý đối tượng dưới trỏ chuột -->
+  <div id="ledEditHoverBox" class="led-edit-hover-box hidden">
+    <div id="ledEditHoverTag" class="led-edit-hover-tag"></div>
+  </div>
+
+  <!-- Khung Chọn + 4 Nút Góc Kéo Phóng To Thu Nhỏ + Thanh Thao Tác Nhanh -->
+  <div id="ledEditSelectionBox" class="led-edit-selection-box hidden">
+    <div id="ledSelBadge" class="led-sel-info-badge"></div>
+    <span class="led-sel-handle nw" data-resize-dir="nw" title="Kéo góc để phóng to / thu nhỏ"></span>
+    <span class="led-sel-handle ne" data-resize-dir="ne" title="Kéo góc để phóng to / thu nhỏ"></span>
+    <span class="led-sel-handle sw" data-resize-dir="sw" title="Kéo góc để phóng to / thu nhỏ"></span>
+    <span class="led-sel-handle se" data-resize-dir="se" title="Kéo góc để phóng to / thu nhỏ"></span>
+    <div id="ledSelQuickActions" class="led-sel-quick-bar"></div>
+  </div>
+
+  <!-- Màn gợi ý khi kéo thả tệp ảnh trực tiếp từ máy tính vào màn LED -->
+  <div id="ledDropFileOverlay" class="hidden fixed inset-0 z-[86] bg-black/65 backdrop-blur-sm border-4 border-dashed border-amber-300 flex flex-col items-center justify-center pointer-events-none">
+    <div class="text-6xl mb-3">📥</div>
+    <div class="text-2xl sm:text-3xl font-black text-amber-300">THẢ ẢNH / GIF VÀO VỊ TRÍ BẤT KỲ TRÊN MÀN LED</div>
+    <div class="text-sm text-amber-100/85 mt-1 font-bold">Ảnh sẽ được đặt đúng tọa độ chuột để bạn kéo chỉnh to nhỏ ngay</div>
+  </div>
+
+  <!-- Thanh Công Cụ Thiết Kế Trực Tiếp Trên Màn LED (Chỉ hiện khi Mở Chế Độ Thiết Kế) -->
+  <div id="ledDesignToolbar" class="led-design-toolbar hidden">
+    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black">
+      <span>🛠️</span>
+      <span>CHẾ ĐỘ KÉO THẢ LED</span>
+    </div>
+
+    <label class="led-tb-btn primary-add" title="Tải ảnh PNG/GIF/SVG từ máy tính thả trực tiếp vào màn LED (hoặc ấn Ctrl+V / kéo tệp từ máy tính vào màn hình)">
+      <span>➕ Thêm Ảnh Vào LED</span>
+      <input id="inpLedAddStickerFile" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" class="hidden" />
+    </label>
+
+    <input id="inpLedReplaceSlotFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" class="hidden" />
+
+    <button id="btnLedOpenLibrary" type="button" class="led-tb-btn" title="Mở Kho thư viện ảnh để gắp ảnh thả lên màn LED">
+      <span>🗂️ Kho Ảnh</span>
+    </button>
+
+    <button id="btnLedToggleSlotsMenu" type="button" class="led-tb-btn" title="Ẩn/Hiện nhanh 16 vị trí ảnh sân khấu hoặc chọn chỉnh Nền LED">
+      <span>👁️ 16 Vị Trí & Nền</span>
+    </button>
+
+    <button id="btnLedSwitchStageView" type="button" class="led-tb-btn" title="Chuyển giữa màn Vòng quay và màn 4 Bục Cơ cấu giải để căn chỉnh cả hai">
+      <span>🏆 Đổi Màn</span>
+    </button>
+
+    <button id="btnLedDockFlip" type="button" class="led-tb-btn" title="Chuyển thanh công cụ lên đỉnh hoặc xuống đáy màn hình để không vướng chỗ đang kéo">
+      <span>⬆ Lên đỉnh</span>
+    </button>
+
+    <button id="btnLedLockMode" type="button" class="led-tb-btn lock-safe" title="Tắt chế độ thiết kế & khóa toàn bộ hình ảnh để tránh bấm/kéo nhầm khi quay thưởng (Esc)">
+      <span>🔒 Tắt & Khóa An Toàn</span>
+    </button>
+  </div>
+
+  <!-- Bảng Popover Ẩn/Hiện & Chọn Nhanh 16 Vị Trí Sân Khấu Chính -->
+  <div id="ledSlotsPopover" class="led-floating-panel hidden bottom-20 left-1/2 -translate-x-1/2 w-[min(42rem,94vw)] max-h-[68vh] flex flex-col p-4">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-2.5 mb-2.5">
+      <div>
+        <div class="font-black text-sm text-amber-300">👁️ Quản Lý Nhanh 16 Vị Trí Ảnh Chính & Nền Sân Khấu</div>
+        <div class="text-[11px] text-slate-400">Bấm tên vị trí để chọn kéo/chỉnh to nhỏ • Bấm mắt để Ẩn/Hiện tức thì</div>
+      </div>
+      <button type="button" id="btnCloseSlotsPopover" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕ Đóng</button>
+    </div>
+    <div id="ledSlotsPopoverList" class="overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1 text-xs"></div>
+  </div>
+
+  <!-- Ngăn Kéo Kho Thư Viện Ảnh Trực Tiếp Trên Màn LED -->
+  <div id="ledLibraryDrawer" class="led-floating-panel hidden top-4 right-4 bottom-20 w-[min(26rem,92vw)] flex flex-col p-4">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-2.5 mb-2.5">
+      <div>
+        <div class="font-black text-sm text-amber-300">🗂️ Kho Ảnh Sân Khấu LED</div>
+        <div id="ledLibSubHint" class="text-[11px] text-slate-400">Bấm vào ảnh để thả làm Sticker mới lên sân khấu</div>
+      </div>
+      <button type="button" id="btnCloseLibDrawer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+    </div>
+    <div id="ledLibraryDrawerGrid" class="overflow-y-auto flex-1 grid grid-cols-3 gap-2.5 pr-1 content-start"></div>
+  </div>
+
+  <!-- Thông báo Toast nổi bật trên sân khấu -->
+  <div id="stageToast" class="hidden fixed top-7 left-1/2 -translate-x-1/2 z-[80] px-9 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 text-red-950 font-black text-lg sm:text-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] border-2 border-white"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/tet-effects.js"></script>
+  <script src="/js/anti-cheat-client.js"></script>
+  <script src="/js/stage.js"></script>
+  <script src="/js/stage-editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title || 'Lucky Draw Tết 2027 — Hệ Thống Quản Trị' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <script src="/js/theme.js"></script>
+</head>
+<body class="tri-ambient min-h-screen flex flex-col">
+  <nav class="glass-card sticky top-0 z-40 border-b border-amber-500/20">
+    <div class="max-w-[1540px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity + Main Navigation -->
+      <div class="flex items-center gap-4 min-w-0">
+        <a href="/admin" class="flex items-center gap-2.5 shrink-0 group">
+          <span class="w-9 h-9 rounded-xl tri-btn flex items-center justify-center text-base shadow-lg group-hover:scale-105 transition">🏮</span>
+          <div class="hidden sm:block leading-tight">
+            <div class="font-black text-sm tracking-tight tri-gradient-text">LUCKY DRAW TẾT</div>
+            <div class="text-[10px] font-bold tracking-widest uppercase text-slate-400">Gala Command 2027</div>
+          </div>
+        </a>
+
+        <div class="h-6 w-px bg-slate-500/20 hidden md:block"></div>
+
+        <%
+          const navItems = [
+            { key: 'dashboard', href: '/admin',          icon: '⚡', label: 'Điều Hành',       activeCls: 'bg-gradient-to-r from-rose-500/20 to-amber-500/20 text-amber-300 border-amber-500/45 shadow-sm' },
+            { key: 'tracking',  href: '/admin/tracking', icon: '📊', label: 'Tracking 360°',   activeCls: 'bg-sky-500/20 text-sky-300 border-sky-500/45 shadow-sm' },
+            { key: 'remote',    href: '/admin/remote',   icon: '📡', label: 'Điều Khiển LED',  activeCls: 'bg-rose-500/20 text-rose-300 border-rose-500/45 shadow-sm' },
+            { key: 'upload',    href: '/admin/upload',   icon: '📥', label: 'Upload & Pool',   activeCls: 'bg-purple-500/20 text-purple-300 border-purple-500/45 shadow-sm' },
+            { key: 'sessions',  href: '/admin/sessions', icon: '🎯', label: 'Phiên & Target',  activeCls: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/45 shadow-sm' },
+            { key: 'media',     href: '/admin/media',    icon: '🎨', label: 'Media & Tết Studio', activeCls: 'bg-gradient-to-r from-amber-500/25 to-rose-500/20 text-amber-300 border-amber-400/55 shadow-sm' }
+          ];
+        %>
+        <div class="flex items-center gap-1 text-xs font-bold overflow-x-auto py-1 no-scrollbar">
+          <% navItems.forEach((item) => {
+               const isAct = activePage === item.key;
+          %>
+            <a href="<%= item.href %>"
+               class="px-3 py-1.5 rounded-xl whitespace-nowrap border transition-all flex items-center gap-1.5 <%= isAct ? item.activeCls : 'border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-500/10' %>">
+              <span><%= item.icon %></span>
+              <span><%= item.label %></span>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Quick Stage Launchers & System Controls -->
+      <div class="flex items-center gap-2 text-xs font-bold shrink-0">
+        <!-- Multi-LED Quick Open Group -->
+        <div class="hidden lg:flex items-center rounded-xl bg-amber-500/10 border border-amber-500/30 p-0.5">
+          <a href="/draw?screen=LED_1" target="_blank" class="px-2.5 py-1 rounded-lg hover:bg-amber-500/25 text-amber-300 transition" title="Mở Sân Khấu LED 1">🎡 LED 1 ↗</a>
+          <a href="/draw?screen=LED_2" target="_blank" class="px-2 py-1 rounded-lg hover:bg-amber-500/25 text-amber-200/80 transition border-l border-amber-500/20" title="Mở Sân Khấu LED 2">2</a>
+          <a href="/draw?screen=LED_3" target="_blank" class="px-2 py-1 rounded-lg hover:bg-amber-500/25 text-amber-200/80 transition border-l border-amber-500/20" title="Mở Sân Khấu LED 3">3</a>
+        </div>
+        <a href="/draw" target="_blank" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300">🎡 LED ↗</a>
+
+        <a href="/claim" target="_blank" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/22 transition">
+          🎁 <span class="hidden xl:inline">Phát Quà</span> ↗
+        </a>
+
+        <span id="rtStatusBadge" class="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px]">
+          <span class="pulse-dot"></span> LIVE
+        </span>
+
+        <button type="button" onclick="toggleTheme()" class="royal-outline-btn px-2.5 py-1.5 rounded-xl flex items-center gap-1.5" title="Đổi giao diện Sáng / Tối">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel" class="hidden xl:inline">Giao diện Tối</span>
+        </button>
+
+        <a href="/logout" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 transition">
+          Thoát
+        </a>
+      </div>
+    </div>
+  </nav>

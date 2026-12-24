@@ -1,0 +1,371 @@
+<%- include('../partials/admin-header', { title: 'Trung Tâm Điều Hành Realtime — Lucky Draw Tết 2027', activePage: 'dashboard' }) %>
+
+<main class="max-w-[1540px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- ==================== HERO HEADER ==================== -->
+  <section class="page-hero flex flex-wrap items-center justify-between gap-4">
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
+        <span class="pulse-dot"></span>
+        <span>TRUNG TÂM ĐIỀU HÀNH REALTIME</span>
+        <span>•</span>
+        <span>HASH CHAIN SHA-256</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Bảng Điều Hành Tổng Thể & Giám Sát Chống Gian Lận</h1>
+      <p class="text-xs sm:text-sm text-slate-400">
+        Đồng bộ trực tiếp qua Socket.IO từ cả 3 trạm quay LED và bàn đối soát phát quà • Tự động xác thực chữ ký số từng giải thưởng.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm font-extrabold">
+      <button id="btnVerify" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition flex items-center gap-1.5">
+        <span>🛡️</span>
+        <span>Kiểm Tra Toàn Vẹn DB</span>
+      </button>
+      <a href="/api/export/excel?group=NE" class="royal-outline-btn px-4 py-2.5 rounded-xl text-sky-300 border-sky-500/35 hover:bg-sky-500/15 flex items-center gap-1.5">
+        <span>⬇</span>
+        <span>Xuất 6 Giải NE (20/01)</span>
+      </a>
+      <a href="/api/export/excel" class="px-5 py-2.5 rounded-xl tri-btn shadow-lg flex items-center gap-1.5">
+        <span>📊</span>
+        <span>Xuất Excel Ký Nhận & Audit</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Banner kết quả kiểm tra Anti-Cheat -->
+  <div id="integrityBanner" class="hidden glass-card rounded-2xl p-4 border-l-4"></div>
+
+  <!-- ==================== 5 THẺ KPI CHÍNH ==================== -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="kpi-card space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tổng Tiến Độ Quay</span>
+        <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-sm">🎡</span>
+      </div>
+      <div class="text-2xl sm:text-3xl font-black tri-gradient-text" id="kpiTotalDrawn">0 / 0</div>
+      <div class="w-full h-1.5 rounded-full bg-slate-500/20 overflow-hidden">
+        <div id="barOverallDrawn" class="h-full tri-btn transition-all duration-500" style="width:0%"></div>
+      </div>
+      <div class="text-xs font-semibold text-slate-400" id="kpiSessionsDone">0 / 0 phiên hoàn thành</div>
+    </div>
+
+    <div class="kpi-card space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tồn Mỳ Hảo Hảo</span>
+        <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-sm">🍜</span>
+      </div>
+      <div class="text-2xl sm:text-3xl font-black text-amber-400" id="kpiNoodle">0 / 450</div>
+      <div class="w-full h-1.5 rounded-full bg-slate-500/20 overflow-hidden">
+        <div id="barNoodle" class="h-full bg-amber-400 transition-all duration-500" style="width:0%"></div>
+      </div>
+      <div class="text-xs font-semibold text-slate-400" id="kpiNoodleUsed">Đã trúng: 0 thùng</div>
+    </div>
+
+    <div class="kpi-card space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tồn Gạo Thơm 5kg</span>
+        <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-sm">🌾</span>
+      </div>
+      <div class="text-2xl sm:text-3xl font-black text-emerald-400" id="kpiRice">0 / 560</div>
+      <div class="w-full h-1.5 rounded-full bg-slate-500/20 overflow-hidden">
+        <div id="barRice" class="h-full bg-emerald-400 transition-all duration-500" style="width:0%"></div>
+      </div>
+      <div class="text-xs font-semibold text-slate-400" id="kpiRiceUsed">Đã trúng: 0 túi</div>
+    </div>
+
+    <div class="kpi-card space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Bàn Phát Quà</span>
+        <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sm">🎁</span>
+      </div>
+      <div class="text-2xl sm:text-3xl font-black text-sky-400" id="kpiClaimed">0 / 0</div>
+      <div class="w-full h-1.5 rounded-full bg-slate-500/20 overflow-hidden">
+        <div id="barClaimed" class="h-full bg-sky-400 transition-all duration-500" style="width:0%"></div>
+      </div>
+      <div class="text-xs font-semibold text-slate-400" id="kpiPoolLeft">Pool KK còn: 0</div>
+    </div>
+
+    <div class="kpi-card space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Khóa Pool Chống Gian Lận</span>
+        <span class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-sm">🔐</span>
+      </div>
+      <div class="text-xl font-black pt-1" id="kpiFrozen">Chưa khóa</div>
+      <div class="text-[11px] font-mono text-slate-400 truncate pt-1" id="kpiSnapshotHash">Hash: —</div>
+    </div>
+  </section>
+
+  <!-- ==================== TIẾN ĐỘ THEO 4 NHÓM ==================== -->
+  <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-black text-base flex items-center gap-2">
+        <span>🏢</span>
+        <span>Tiến Độ Thực Tế Theo 4 Khối / Nhóm (PRO_A • PRO_B • CCD_IDL • NE)</span>
+      </h2>
+      <span class="px-3 py-1 rounded-full bg-slate-500/15 text-xs font-mono text-slate-400" id="lastUpdatedAt">Cập nhật: —</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="groupCards"></div>
+  </section>
+
+  <!-- ==================== LIVE FEED NGƯỜI TRÚNG & AUDIT HASH CHAIN ==================== -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Cột trái (8/12): Danh sách trúng giải mới nhất -->
+    <div class="lg:col-span-8 glass-card rounded-2xl p-5 sm:p-6 flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-black text-base flex items-center gap-2">
+            <span>🏆</span>
+            <span>Danh Sách Trúng Giải Mới Nhất (Live Feed)</span>
+          </h2>
+          <p class="text-xs text-slate-400">Hỗ trợ hủy kết quả & mở suất quay bù có ghi nhận Audit Log bắt buộc</p>
+        </div>
+        <input id="filterWinner" type="text" placeholder="🔍 Lọc nhanh Mã NV / Họ tên..." class="ui-input text-xs w-60 font-semibold" />
+      </div>
+
+      <div class="overflow-x-auto max-h-[460px] rounded-xl border border-slate-500/15">
+        <table class="modern-table text-xs text-left">
+          <thead class="sticky top-0 z-10">
+            <tr>
+              <th>Mã NV</th>
+              <th>Họ tên / Bộ phận</th>
+              <th>Nhóm / Ca</th>
+              <th>Giải & Vật phẩm</th>
+              <th>Trạng thái quà</th>
+              <th class="text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="recentWinnersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Cột phải (4/12): Nhật ký Hash Chain SHA-256 -->
+    <div class="lg:col-span-4 glass-card rounded-2xl p-5 sm:p-6 flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-black text-base flex items-center gap-2">
+            <span>⛓️</span>
+            <span>Nhật Ký Chuỗi Băm Bảo Mật</span>
+          </h2>
+          <p class="text-xs text-slate-400">Mỗi bản ghi liên kết mã băm bản ghi trước</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/35 text-[11px] font-mono font-bold text-purple-300">SHA-256</span>
+      </div>
+      <div id="liveLogsList" class="space-y-2.5 overflow-y-auto max-h-[460px] pr-1"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Hủy giải & Quay bù -->
+<div id="voidModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4 border border-rose-500/40">
+    <div class="flex items-center justify-between">
+      <h3 class="text-lg font-black text-rose-400">⚠️ Hủy Giải & Mở Suất Quay Bù</h3>
+      <button type="button" onclick="closeVoidModal()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+    </div>
+    <p class="text-xs text-slate-300 p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 font-semibold" id="voidEmpDesc"></p>
+    <div>
+      <label class="block text-xs font-bold text-slate-300 mb-1.5">Lý do hủy kết quả (bắt buộc lưu vào Audit Log)</label>
+      <input id="voidReason" type="text" placeholder="VD: Nhân sự đã nghỉ việc trước ngày quay..." class="ui-input w-full text-sm" />
+    </div>
+    <label class="flex items-center gap-2.5 text-xs font-semibold cursor-pointer">
+      <input id="voidDeactivate" type="checkbox" class="accent-rose-500 w-4 h-4" checked />
+      <span>Khóa nhân viên này (<code class="text-rose-300">is_active = 0</code>) để không trúng lại ở lượt quay bù</span>
+    </label>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="closeVoidModal()" class="royal-outline-btn px-4 py-2 rounded-xl text-xs font-bold">Đóng</button>
+      <button id="btnConfirmVoid" type="button" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-500 shadow-lg">Xác nhận hủy giải</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  let cachedWinners = [];
+  let pendingVoidEmpId = null;
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const toast = (msg, type = 'success') => (window.notify ? window.notify(msg, type) : alert(msg));
+  const prizeNames = { 1: 'ĐẠI CÁT', 2: 'PHÚC', 3: 'LỘC', 4: 'THỌ' };
+
+  function renderSnapshot(snap) {
+    if (!snap) return;
+    const s = snap.sessionTotals || {};
+    const e = snap.empStats || {};
+    const cfg = snap.settings || {};
+
+    const drawn = Number(s.total_drawn || 0);
+    const target = Number(s.total_target || 0);
+    const overallPct = target > 0 ? Math.min(100, Math.round((drawn / target) * 100)) : 0;
+
+    document.getElementById('kpiTotalDrawn').textContent = `${drawn} / ${target}`;
+    document.getElementById('barOverallDrawn').style.width = `${overallPct}%`;
+    document.getElementById('kpiSessionsDone').textContent = `${s.completed_sessions || 0} / ${s.total_sessions || 0} phiên hoàn thành (${overallPct}%)`;
+
+    const claimed = Number(e.total_claimed || 0);
+    const won = Number(e.total_won || 0);
+    const claimPct = won > 0 ? Math.min(100, Math.round((claimed / won) * 100)) : 0;
+    document.getElementById('kpiClaimed').textContent = `${claimed} / ${won}`;
+    document.getElementById('barClaimed').style.width = `${claimPct}%`;
+    document.getElementById('kpiPoolLeft').textContent = `Pool KK còn: ${e.kk_pool_remaining || 0} • Nghỉ sinh ML: ${e.total_ml || 0}`;
+
+    const noodle = (snap.kk_stock || []).find((x) => x.name.toLowerCase().includes('mỳ')) || { remaining: 0, cap: 450, used: 0 };
+    const rice = (snap.kk_stock || []).find((x) => x.name.toLowerCase().includes('gạo')) || { remaining: 0, cap: 560, used: 0 };
+    document.getElementById('kpiNoodle').textContent = `${noodle.remaining} / ${noodle.cap}`;
+    document.getElementById('barNoodle').style.width = `${noodle.cap ? Math.round((noodle.remaining / noodle.cap) * 100) : 0}%`;
+    document.getElementById('kpiNoodleUsed').textContent = `Đã quay trúng: ${noodle.used || 0} thùng`;
+
+    document.getElementById('kpiRice').textContent = `${rice.remaining} / ${rice.cap}`;
+    document.getElementById('barRice').style.width = `${rice.cap ? Math.round((rice.remaining / rice.cap) * 100) : 0}%`;
+    document.getElementById('kpiRiceUsed').textContent = `Đã quay trúng: ${rice.used || 0} túi`;
+
+    const frozenEl = document.getElementById('kpiFrozen');
+    frozenEl.textContent = cfg.poolFrozen ? '🔒 ĐÃ KHÓA 30%' : '🔓 CHƯA KHÓA';
+    frozenEl.className = `text-xl font-black pt-1 ${cfg.poolFrozen ? 'text-emerald-400' : 'text-amber-400'}`;
+    document.getElementById('kpiSnapshotHash').textContent = `Hash: ${cfg.poolSnapshotHash ? cfg.poolSnapshotHash.slice(0, 22) + '...' : '—'}`;
+    document.getElementById('lastUpdatedAt').textContent = `Đồng bộ lúc ${new Date(snap.timestamp).toLocaleTimeString('vi-VN')}`;
+
+    document.getElementById('groupCards').innerHTML = (snap.groupProgress || []).map((g) => {
+      const pct = g.target_qty ? Math.round((g.drawn_qty / g.target_qty) * 100) : 0;
+      const done = g.target_qty > 0 && g.drawn_qty >= g.target_qty;
+      return `
+        <div class="rounded-2xl p-4 bg-slate-500/10 border ${done ? 'border-emerald-500/40' : 'border-slate-500/20'} space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-black text-xs">${esc(g.group_code)}</span>
+            <span class="text-xs font-black ${done ? 'text-emerald-400' : 'text-sky-400'}">${done ? '✓ ' : ''}${pct}%</span>
+          </div>
+          <div class="text-2xl font-black">${g.drawn_qty} <span class="text-xs font-semibold text-slate-400">/ ${g.target_qty} giải</span></div>
+          <div class="w-full h-2 rounded-full bg-slate-500/20 overflow-hidden">
+            <div class="h-full ${done ? 'bg-emerald-500' : 'tri-btn'} transition-all duration-500" style="width:${pct}%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400 pt-0.5">
+            <span>Giải Lớn (1-2-3): <b class="text-amber-300">${g.major_drawn}/${g.major_target}</b></span>
+            <span>Giải KK: <b class="text-sky-300">${g.kk_drawn}/${g.kk_target}</b></span>
+          </div>
+        </div>`;
+    }).join('') || '<div class="col-span-full text-sm text-slate-400 py-4">Chưa sinh phiên quay. Hãy vào mục <b>Upload & Pool</b> để khởi tạo.</div>';
+
+    cachedWinners = snap.recentWinners || [];
+    renderWinnersTable();
+
+    const actionColors = {
+      DRAW: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+      VOID: 'text-rose-300 bg-rose-500/15 border-rose-500/30',
+      SECURITY_ALERT: 'text-red-300 bg-red-500/25 border-red-500/50',
+      AUTH_FAIL: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
+      CLAIM: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+      FREEZE_POOL: 'text-purple-300 bg-purple-500/15 border-purple-500/30',
+      CONFIG: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
+      INTEGRITY_CHECK: 'text-teal-300 bg-teal-500/15 border-teal-500/30'
+    };
+    document.getElementById('liveLogsList').innerHTML = (snap.recentLogs || []).map((l) => `
+      <div class="p-3 rounded-xl bg-slate-500/10 border border-slate-500/15 text-xs space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2 py-0.5 rounded-md border font-extrabold text-[10px] ${actionColors[l.action] || 'bg-slate-500/20 text-slate-300 border-slate-500/30'}">${esc(l.action)}</span>
+          <span class="text-[10px] text-slate-400 font-mono">${esc(l.created_at)}</span>
+        </div>
+        <div class="font-semibold leading-snug">${esc(l.note || '—')}</div>
+        <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+          <span>${esc(l.actor)} • ${esc(l.ip_address || '')}</span>
+          <span class="text-purple-400">#${l.id} ${esc(l.short_hash)}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderWinnersTable() {
+    const q = document.getElementById('filterWinner').value.trim().toLowerCase();
+    const list = cachedWinners.filter((w) => !q || w.emp_id.toLowerCase().includes(q) || w.full_name.toLowerCase().includes(q));
+    document.getElementById('recentWinnersBody').innerHTML = list.map((w) => {
+      const isNoodle = (w.won_gift_name || '').toLowerCase().includes('mỳ');
+      const isRice = (w.won_gift_name || '').toLowerCase().includes('gạo');
+      const giftCls = isNoodle ? 'gift-noodle' : isRice ? 'gift-rice' : 'bg-amber-500/15 text-amber-300 border border-amber-400/40';
+      return `
+        <tr>
+          <td class="font-mono font-extrabold text-amber-400">${esc(w.emp_id)}</td>
+          <td>
+            <div class="font-bold">${esc(w.full_name)}</div>
+            <div class="text-[11px] text-slate-400">${esc([w.section, w.manager_name ? 'QĐ ' + w.manager_name : ''].filter(Boolean).join(' • '))}</div>
+          </td>
+          <td>
+            <span class="font-bold">${esc(w.group_code)}</span>
+            <span class="text-[11px] text-slate-400 ml-1">(${esc(w.shift_raw || '-')})</span>
+          </td>
+          <td>
+            <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${giftCls}">
+              [${prizeNames[w.won_prize_code] || w.won_prize_code}] ${esc(w.won_gift_name)}
+            </span>
+          </td>
+          <td>
+            ${w.claim_status === 'CLAIMED'
+              ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-extrabold text-[11px]">✓ Đã phát</span>'
+              : '<span class="px-2 py-0.5 rounded-md bg-slate-500/15 text-slate-400 font-semibold text-[11px]">Chờ nhận</span>'}
+          </td>
+          <td class="text-right">
+            <button type="button" onclick="openVoidModal('${esc(w.emp_id)}', '${esc(w.full_name)}', '${esc(w.won_gift_name)}')"
+              class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 font-bold transition">
+              Hủy giải
+            </button>
+          </td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="6" class="py-10 text-center text-slate-400">Chưa có kết quả trúng giải nào.</td></tr>';
+  }
+
+  document.getElementById('filterWinner').addEventListener('input', renderWinnersTable);
+
+  window.openVoidModal = (empId, fullName, giftName) => {
+    pendingVoidEmpId = empId;
+    document.getElementById('voidEmpDesc').textContent = `Nhân viên: ${fullName} (${empId}) — Vật phẩm đang giữ: ${giftName}`;
+    document.getElementById('voidReason').value = '';
+    document.getElementById('voidModal').classList.remove('hidden');
+  };
+  window.closeVoidModal = () => document.getElementById('voidModal').classList.add('hidden');
+
+  document.getElementById('btnConfirmVoid').addEventListener('click', async () => {
+    const reason = document.getElementById('voidReason').value.trim();
+    if (!reason) return toast('Vui lòng nhập lý do hủy giải vào ô bắt buộc.', 'warning');
+    const res = await fetch(`/api/employees/${encodeURIComponent(pendingVoidEmpId)}/void`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason, deactivate: document.getElementById('voidDeactivate').checked })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.message, 'error');
+    closeVoidModal();
+    toast(data.message, 'success');
+  });
+
+  document.getElementById('btnVerify').addEventListener('click', async () => {
+    const res = await fetch('/api/admin/verify-integrity', { method: 'POST' });
+    const report = await res.json();
+    const banner = document.getElementById('integrityBanner');
+    banner.classList.remove('hidden', 'border-emerald-500', 'border-rose-500');
+    if (report.ok) {
+      banner.classList.add('border-emerald-500');
+      banner.innerHTML = `<div class="text-sm font-black text-emerald-400">🛡️ KIỂM TRA TOÀN VẸN THÀNH CÔNG — DỮ LIỆU MINH BẠCH 100%</div>
+        <div class="text-xs text-slate-400 mt-1">Đã xác thực ${report.total_logs_checked} bản ghi chuỗi băm SHA-256 và ${report.total_winners_checked} chữ ký kết quả trúng thưởng.</div>`;
+      toast('Xác thực chuỗi băm SHA-256 toàn vẹn 100%!', 'success');
+    } else {
+      banner.classList.add('border-rose-500');
+      banner.innerHTML = `<div class="text-sm font-black text-rose-400">🚨 CẢNH BÁO: PHÁT HIỆN ${report.issues.length} DẤU HIỆU SAI LỆCH DỮ LIỆU!</div>
+        <ul class="mt-2 space-y-1 text-xs text-rose-300 list-disc pl-5">${report.issues.map((i) => `<li><b>${esc(i.type)}</b>: ${esc(i.detail)}</li>`).join('')}</ul>`;
+      toast(`Cảnh báo: Phát hiện ${report.issues.length} sai lệch dữ liệu!`, 'error');
+    }
+  });
+
+  const socket = io();
+  socket.on('connect', () => socket.emit('dashboard:subscribe'));
+  socket.on('realtime:update', ({ eventType, meta, snapshot }) => {
+    renderSnapshot(snapshot);
+    if (eventType === 'SECURITY_ALERT') {
+      const banner = document.getElementById('integrityBanner');
+      banner.classList.remove('hidden', 'border-emerald-500');
+      banner.classList.add('border-rose-500');
+      banner.innerHTML = `<div class="text-sm font-black text-rose-400">⚠️ CẢNH BÁO BẢO MẬT TỪ CLIENT (${esc(meta.ip || '')})</div>
+        <div class="text-xs text-rose-300 mt-1">${esc(meta.detail)}</div>`;
+      toast('Phát hiện cảnh báo bảo mật từ thiết bị client!', 'error');
+    }
+  });
+</script>
+</body>
+</html>

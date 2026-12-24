@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220">
+  <ellipse cx="130" cy="198" rx="95" ry="14" fill="rgba(0,0,0,0.28)"/>
+  <rect x="52" y="36" width="156" height="118" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+  <rect x="52" y="36" width="156" height="24" rx="8" fill="#dc2626"/>
+  <text x="130" y="53" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#fde047">BỘ BÁT 12 MÓN</text>
+  <ellipse cx="95" cy="148" rx="44" ry="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <path d="M58 148 Q95 196 132 148 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <circle cx="95" cy="166" r="6" fill="#f43f5e"/>
+  <ellipse cx="165" cy="152" rx="42" ry="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <path d="M130 152 Q165 196 200 152 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <circle cx="165" cy="168" r="6" fill="#f43f5e"/>
+  <ellipse cx="130" cy="128" rx="34" ry="12" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <path d="M98 128 Q130 166 162 128 Z" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+</svg>
